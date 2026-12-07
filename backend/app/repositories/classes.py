@@ -24,6 +24,8 @@ from app.services.roster import clean_student_name, local_today
 MAX_CLASSES = 30
 MAX_STUDENTS = 45
 CLASS_NAME_MAX = 20
+# Splits into groups remembered, so the next one can avoid the same pairs.
+GROUPS_KEPT = 5
 
 
 def _iso(value: Any) -> Optional[str]:
@@ -40,6 +42,9 @@ def _public(doc: Dict[str, Any]) -> Dict[str, Any]:
         "name": doc.get("name", ""),
         "students": students,
         "absent": [i for i in away if i in present_ids],
+        # Newest last. Ids of students since taken off the list stay in here
+        # and mean nothing; the splitter only looks at pairs it can make.
+        "recentGroups": [entry.get("groups") or [] for entry in doc.get("recent_groups") or []],
         "createdAt": _iso(doc.get("created_at")),
         "updatedAt": _iso(doc.get("updated_at")),
     }
@@ -146,6 +151,34 @@ async def set_absent(class_id: str, user_id: str, ids: List[str]) -> Optional[Di
     known = {s["id"] for s in doc.get("students") or []}
     away = [i for i in dict.fromkeys(ids) if i in known]
     return await update(class_id, user_id, {"absent": {"date": local_today(), "ids": away}})
+
+
+async def record_groups(class_id: str, user_id: str, groups: List[List[str]]) -> Optional[Dict[str, Any]]:
+    """Remember a split the teacher used. Ids not in the class are dropped,
+    a student is in one group at most, and only the last few splits are kept."""
+    doc = await _owned(class_id, user_id)
+    if not doc:
+        return None
+    known = {s["id"] for s in doc.get("students") or []}
+    seen: set = set()
+    clean: List[List[str]] = []
+    for group in groups[:MAX_STUDENTS]:
+        members = []
+        for sid in group[:MAX_STUDENTS]:
+            if isinstance(sid, str) and sid in known and sid not in seen:
+                seen.add(sid)
+                members.append(sid)
+        if members:
+            clean.append(members)
+    if not clean:
+        return _public(doc)
+    entry = {"at": datetime.now(timezone.utc), "groups": clean}
+    result = await db.db.classes.find_one_and_update(
+        {"_id": doc["_id"], "user_id": user_id},
+        {"$push": {"recent_groups": {"$each": [entry], "$slice": -GROUPS_KEPT}}},
+        return_document=True,
+    )
+    return _public(result) if result else None
 
 
 async def delete(class_id: str, user_id: str) -> bool:

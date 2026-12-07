@@ -191,6 +191,12 @@ class ClassUpdate(BaseModel):
     students: Optional[List[StudentIn]] = None
 
 
+class GroupsRecord(BaseModel):
+    """A split into groups the teacher used: lists of student ids."""
+
+    groups: List[List[str]] = Field(default_factory=list)
+
+
 class AbsentUpdate(BaseModel):
     """Who is away today, by student id. The whole list, not a change to it."""
 

@@ -101,7 +101,13 @@ interface Memory {
   greeted?: string
   made?: boolean
   plan?: string
+  /** New features already announced. */
+  news?: string[]
 }
+
+/* A new feature is announced once, with surprise, on a home-page visit that
+   had no greeting - never on top of one. */
+const NEWS = [{ id: 'tools-2026-12', role: 'teacher', text: 'mascot.news.tools', to: '/app/tools' }] as const
 
 const MEMORY_KEY = 'akron.mascot.v1'
 /** Set at sign-up when a colleague's invite link brought the teacher. */
@@ -236,6 +242,15 @@ export function MascotProvider({ children }: { children: React.ReactNode }) {
     } else if (memory.greeted !== day && new Date().getHours() < 12) {
       writeMemory(user.id, { greeted: day })
       flash('hello', 3500, { text: t('mascot.hello.morning', { name: user.name }) })
+    } else {
+      const fresh = NEWS.find((item) => item.role === user.role && !(memory.news ?? []).includes(item.id))
+      if (fresh) {
+        writeMemory(user.id, { news: [...(memory.news ?? []), fresh.id] })
+        flash('surprise', 7000, {
+          text: t(fresh.text),
+          action: { label: t('mascot.news.open'), to: fresh.to },
+        })
+      }
     }
   }, [enabled, flash, place, t, user])
 

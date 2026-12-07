@@ -13,7 +13,7 @@ from fastapi import APIRouter, Request, Response
 from pymongo.errors import DuplicateKeyError
 
 from app.errors import HTTPExceptionJson
-from app.models import AbsentUpdate, ClassCreate, ClassUpdate
+from app.models import AbsentUpdate, ClassCreate, ClassUpdate, GroupsRecord
 from app.repositories import classes as repo
 from app.security.roles import require_teacher
 from app.services.roster import clean_class_name
@@ -111,6 +111,16 @@ async def set_absent(class_id: str, body: AbsentUpdate, request: Request):
     """Who is away today. Tomorrow the list reads as empty again."""
     user = await require_teacher(request)
     updated = await repo.set_absent(class_id, str(user["_id"]), body.ids[: repo.MAX_STUDENTS])
+    if not updated:
+        raise _not_found()
+    return updated
+
+
+@router.post("/api/classes/{class_id}/groups")
+async def record_groups(class_id: str, body: GroupsRecord, request: Request):
+    """A split the teacher kept, remembered so the next avoids the same pairs."""
+    user = await require_teacher(request)
+    updated = await repo.record_groups(class_id, str(user["_id"]), body.groups)
     if not updated:
         raise _not_found()
     return updated

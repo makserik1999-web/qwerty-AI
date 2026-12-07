@@ -18,6 +18,8 @@ export interface ClassRoom {
   students: Student[]
   /** Ids of those away today; empty again tomorrow. */
   absent: string[]
+  /** The last few splits into groups the teacher used, newest last. */
+  recentGroups: string[][][]
   createdAt: string | null
   updatedAt: string | null
 }
@@ -50,6 +52,14 @@ export function setAbsent(id: string, ids: string[]): Promise<ClassRoom> {
   return request<ClassRoom>(`/classes/${encodeURIComponent(id)}/absent`, {
     method: 'PUT',
     body: JSON.stringify({ ids }),
+  })
+}
+
+/** Remember a split into groups that is being used, so the next avoids its pairs. */
+export function recordGroups(id: string, groups: string[][]): Promise<ClassRoom> {
+  return request<ClassRoom>(`/classes/${encodeURIComponent(id)}/groups`, {
+    method: 'POST',
+    body: JSON.stringify({ groups }),
   })
 }
 

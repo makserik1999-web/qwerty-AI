@@ -232,3 +232,38 @@ class TestDeletion:
 
         assert client.delete("/api/auth/account").status_code == 200
         assert run_db(backend.db.db.classes.count_documents({"user_id": user["id"]})) == 0
+
+
+# ---------------------------------------------------------------- groups --
+
+
+class TestGroupsRemembered:
+    def test_a_used_split_is_remembered_cleaned(self, signup):
+        client, _ = signup()
+        cls = make_class(client)
+        a, b, c = (s["id"] for s in cls["students"])
+
+        saved = client.post(f"/api/classes/{cls['id']}/groups", json={
+            "groups": [[a, b, "stranger"], [c, a], []]}).json()
+
+        assert saved["recentGroups"] == [[[a, b], [c]]]
+
+    def test_only_the_last_five(self, signup):
+        client, _ = signup()
+        cls = make_class(client)
+        a, b, c = (s["id"] for s in cls["students"])
+        for i in range(7):
+            pair = [[a, b], [c]] if i % 2 else [[a, c], [b]]
+            last = client.post(f"/api/classes/{cls['id']}/groups", json={"groups": pair}).json()
+
+        assert len(last["recentGroups"]) == 5
+        assert last["recentGroups"][-1] == [[a, c], [b]]
+
+    def test_not_for_another_teacher(self, signup):
+        mine, _ = signup()
+        theirs, _ = signup()
+        cls = make_class(mine)
+        ids = [s["id"] for s in cls["students"]]
+
+        assert theirs.post(f"/api/classes/{cls['id']}/groups", json={"groups": [ids]}).status_code == 404
+        assert mine.get(f"/api/classes/{cls['id']}").json()["recentGroups"] == []

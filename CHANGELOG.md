@@ -5,6 +5,32 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### «Мұғалім құралдары»: seven tools for the lesson
+
+**Added**
+
+- Seven tools under "Құралдар", free for every teacher and made for the
+  board: large type, strong contrast, a fullscreen button on each, sounds
+  that can be muted, and the screen kept awake while a timer or the meter runs.
+  - Топқа бөлу: n groups or groups of k from today's class. The last five
+    splits the teacher keeps are remembered, so the same students are mostly
+    kept apart next time; a split can go straight to the scoreboard as teams.
+  - Кездейсоқ оқушы: asks everyone once before anyone twice.
+  - Дөңгелек: a wheel of the class or of the teacher's own items.
+  - Таймер / секундомер, with presets and the teacher's own time.
+  - Тыныштық: a quiet meter with a line the teacher sets. The sound is
+    measured in the browser only - nothing is recorded, kept or sent.
+  - Сүйек / монета: one to three dice, or a coin.
+  - Ұпай таблосы: two to six teams, kept across visits.
+- The mascot tells a teacher once that the tools are here.
+- `POST /api/classes/{id}/groups` keeps a split (the teacher's own classes
+  only).
+
+**Changed**
+
+- The site now lets its own pages ask for the microphone (Permissions-Policy
+  `microphone=(self)`); other sites embedding it still cannot.
+
 ### «Менің сыныптарым»: class lists for the lesson tools
 
 **Added**

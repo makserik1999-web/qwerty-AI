@@ -47,6 +47,13 @@ export type IconName =
   | 'volumeOn'
   | 'wallet'
   | 'users'
+  | 'shuffle'
+  | 'target'
+  | 'wheel'
+  | 'mic'
+  | 'dice'
+  | 'trophy'
+  | 'pin'
   | 'warning'
 
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -232,6 +239,51 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <rect x="3" y="6" width="13" height="12" rx="2" />
       <path d="m16 10.5 5-3v9l-5-3" />
+    </>
+  ),
+  shuffle: (
+    <>
+      <path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21" />
+      <path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M14.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21" />
+      <path d="m18 4 3 3-3 3M18 14l3 3-3 3" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  wheel: (
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 5v16M4 13h16M6.4 7.4l11.2 11.2M17.6 7.4 6.4 18.6" />
+      <path d="M10 2.5h4L12 5Z" />
+    </>
+  ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+    </>
+  ),
+  dice: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3.5" />
+      <path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" strokeWidth="2.6" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
+      <path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8M12 13v4M8.5 20h7M9.5 17h5v3h-5z" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M9 3.5h6l-1 5 3 3v2H7v-2l3-3-1-5Z" />
+      <path d="M12 13.5V20.5" />
     </>
   ),
   users: (

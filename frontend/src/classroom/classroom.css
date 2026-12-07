@@ -179,9 +179,11 @@
   font-weight: var(--fw-semibold);
 }
 
-.roster-preview__list {
+/* ol.: base.css resets classed lists with ol[class], which outranks a class. */
+ol.roster-preview__list {
   margin: 0;
   padding-left: 1.6em;
+  list-style: decimal;
   columns: 3 160px;
   column-gap: var(--space-lg);
   max-height: 220px;

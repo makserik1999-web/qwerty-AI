@@ -35,6 +35,7 @@ const QuizHost = lazy(() => import('./quiz/pages/QuizHost').then((m) => ({ defau
 const Join = lazy(() => import('./quiz/pages/Join').then((m) => ({ default: m.Join })))
 // The lesson's tools and the class lists: their own chunks, like the quizzes.
 const Tools = lazy(() => import('./tools/pages/Tools').then((m) => ({ default: m.Tools })))
+const ToolPage = lazy(() => import('./tools/pages/Tools').then((m) => ({ default: m.ToolPage })))
 const Classes = lazy(() =>
   import('./classroom/pages/Classes').then((m) => ({ default: m.Classes })),
 )
@@ -209,6 +210,16 @@ export function App() {
               <RequireTeacher>
                 <Lazy>
                   <Tools />
+                </Lazy>
+              </RequireTeacher>
+            }
+          />
+          <Route
+            path="tools/:tool"
+            element={
+              <RequireTeacher>
+                <Lazy>
+                  <ToolPage />
                 </Lazy>
               </RequireTeacher>
             }
