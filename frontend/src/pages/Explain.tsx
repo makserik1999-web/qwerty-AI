@@ -43,6 +43,7 @@ import { useStore } from '../lib/store'
 import { ReportProblem } from '../components/ReportProblem'
 import type { Conversation, ExplainLang, Explanation, LangChoice } from '../lib/types'
 import { formatDateTime } from '../lib/utils'
+import { useMascot, useMascotWhile } from '../mascot/context'
 
 type ViewState = 'idle' | 'generating' | 'result' | 'error'
 
@@ -53,6 +54,7 @@ export function Explain() {
   const { toast } = useToast()
   const { user, explainLang, saveToLibrary } = useStore()
   const { ask, stage, isConnected } = useLive()
+  const { notePlan, done: mascotDone, failed: mascotFailed } = useMascot()
 
   // What the plan has left, shown by the button so a refusal is never the
   // first a teacher hears of a limit.
@@ -60,11 +62,14 @@ export function Explain() {
   const refreshPlan = useCallback(async () => {
     if (user?.role !== 'teacher') return
     try {
-      setPlan((await getPlan()).plan)
+      const found = (await getPlan()).plan
+      setPlan(found)
+      // A plan seen for the first time as Ұстаз is a payment that went through.
+      notePlan(found.kind)
     } catch {
       /* the hint is optional; the server still enforces the limit */
     }
-  }, [user?.role])
+  }, [notePlan, user?.role])
   useEffect(() => {
     void refreshPlan()
   }, [refreshPlan])
@@ -74,6 +79,8 @@ export function Explain() {
   const [state, setState] = useState<ViewState>('idle')
   const [current, setCurrent] = useState<Explanation | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
+  // Teaches at the board while the video is made.
+  useMascotWhile(state === 'generating', 'teach')
   // A refusal the same request would only get again: "retry" is then the
   // wrong button. Not-a-teacher has none; a plan refusal points at the plan.
   const [refused, setRefused] = useState<'role' | 'plan' | 'email' | null>(null)
@@ -147,6 +154,7 @@ export function Explain() {
         const explanation = explanationFromAnswer(answer)
         setCurrent(explanation)
         setState('result')
+        mascotDone()
         void refreshPlan()
         setConversations((prev) => [
           {
@@ -169,6 +177,11 @@ export function Explain() {
         // server's sentence is English.
         const refusal = error instanceof AgentError ? refusalKey(error.code, 'videos') : null
         const code = error instanceof AgentError ? error.code : ''
+        // A used-up plan saddens the mascot; a broken generator angers it. Not
+        // a slow answer (it is still being made) and not a question of rights.
+        if (refusal) mascotFailed(code === 'plan_required' ? 'plan' : 'limit')
+        else if (error instanceof AgentError && code !== 'teacher_only' && code !== 'email_unverified')
+          mascotFailed('broken')
         setRefused(
           code === 'teacher_only'
             ? 'role'
@@ -194,7 +207,7 @@ export function Explain() {
         void refreshPlan()
       }
     },
-    [ask, effort, narration, orientation, outputLang, refreshPlan, t, voice, videoLength],
+    [ask, effort, mascotDone, mascotFailed, narration, orientation, outputLang, refreshPlan, t, voice, videoLength],
   )
 
   function onSubmit(event: React.FormEvent) {

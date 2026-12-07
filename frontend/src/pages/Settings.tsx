@@ -78,6 +78,7 @@ export function Settings() {
     setExplainLang,
     setTheme,
     updateProfile,
+    setMascot,
     deleteAccount,
   } = useStore()
 
@@ -256,6 +257,25 @@ export function Settings() {
               { value: 'system', label: t('settings.theme.system') },
               { value: 'light', label: t('settings.theme.light') },
               { value: 'dark', label: t('settings.theme.dark') },
+            ]}
+          />
+        </div>
+      </Section>
+
+      {/* Mascot -------------------------------------------------------------- */}
+      <Section title={t('settings.mascot')} description={t('settings.mascotDesc')}>
+        <div className="field">
+          <SegmentedControl
+            label={t('settings.mascot')}
+            value={user?.mascot === false ? 'off' : 'on'}
+            onChange={(value: 'on' | 'off') => {
+              setMascot(value === 'on').catch(() =>
+                toast(t('settings.mascot.failed'), 'error'),
+              )
+            }}
+            options={[
+              { value: 'on', label: t('settings.mascot.on') },
+              { value: 'off', label: t('settings.mascot.off') },
             ]}
           />
         </div>

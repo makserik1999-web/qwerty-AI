@@ -183,4 +183,6 @@ export interface User {
   consentNeeded: boolean
   /** Must confirm the email address: the app shows only the confirm page. */
   verifyNeeded: boolean
+  /** The mascot is shown; turned off in Settings, it is nowhere. */
+  mascot: boolean
 }

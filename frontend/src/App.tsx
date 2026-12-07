@@ -18,6 +18,7 @@ import { ForgotPassword } from './pages/ForgotPassword'
 import { Privacy } from './pages/Privacy'
 import { ResetPassword } from './pages/ResetPassword'
 import { VerifyEmail } from './pages/VerifyEmail'
+import { NotFound } from './pages/NotFound'
 
 /* Quizzes are a module of their own, loaded when first opened - like the
    service behind them, they could leave this app without untangling it. A
@@ -207,7 +208,7 @@ export function App() {
           />
           <Route path="settings" element={<Settings />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   )

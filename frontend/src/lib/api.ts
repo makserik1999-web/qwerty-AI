@@ -36,6 +36,8 @@ export interface ApiUser {
   consent_needed?: boolean
   /** Must confirm the email address before using the app. */
   verify_needed?: boolean
+  /** Interface preferences kept with the account. */
+  prefs?: { mascot?: boolean }
 }
 
 export class ApiError extends Error {
@@ -134,6 +136,14 @@ export async function signUp(input: SignUpInput): Promise<ApiUser> {
     method: 'POST',
     body: JSON.stringify({ ...input, ref: inviteRef() || undefined, device: deviceId() || undefined }),
   })
+  // The mascot greets a teacher a colleague invited with love, once.
+  if (inviteRef()) {
+    try {
+      window.localStorage.setItem('akron.mascot.invited', '1')
+    } catch {
+      /* private mode: an ordinary hello instead */
+    }
+  }
   forgetRef()
   return user
 }
@@ -179,6 +189,7 @@ export async function currentUser(): Promise<ApiUser | null> {
 export async function updateProfile(input: {
   name?: string
   email?: string
+  mascot?: boolean
 }): Promise<ApiUser> {
   const { user } = await request<{ user: ApiUser }>('/auth/profile', {
     method: 'PATCH',

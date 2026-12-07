@@ -5,6 +5,32 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### The mascot
+
+**Added**
+
+- The Akron mascot - the blue atom-cube with chalk - in the corner of the app.
+  It stands by on the home page and greets a teacher the first time and in
+  the morning; thinks while a paper, a plan or quiz questions are written and
+  has its "Дайын!" when they are; teaches at a chalkboard while a video is
+  made; is sad with an "Ұстаз" button when the plan says no, angry when the
+  generator is broken, loving when thanked for feedback or a subscription,
+  and asleep on empty lists and the new "no such page" page.
+- It is not on editors, payment or settings, and Settings has a switch that
+  turns it off everywhere; the choice is kept with the account.
+- The animation is the approved demo ported as it was. It stops while the tab
+  is hidden or the mascot is off screen, and is calmer with reduced motion.
+
+**Changed**
+
+- An address that leads nowhere shows a page saying so instead of quietly
+  sending everyone to the landing page.
+
+**Fixed**
+
+- A refused БЖБ/ТЖБ showed the server's English sentence: the refusal code
+  was dropped on the way, so it could not be said in the teacher's language.
+
 ### Monitoring stops crying wolf during deploys
 
 **Fixed**

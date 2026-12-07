@@ -47,6 +47,9 @@ class ProfileRequest(BaseModel):
 
     name: Optional[str] = None
     email: Optional[str] = None
+    # Interface preferences kept with the account, so they follow the
+    # teacher from the school's computer to their own.
+    mascot: Optional[bool] = None
 
 
 class ExportRequest(BaseModel):

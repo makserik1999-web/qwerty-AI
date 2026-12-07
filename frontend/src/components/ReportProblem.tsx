@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ApiError, reportProblem, type ReportKind } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { Alert, Button, Modal, Textarea, useToast } from './ui'
+import { useMascot } from '../mascot/context'
 
 /**
  * "Something is wrong here" - a wrong answer, a broken formula, a video that
@@ -11,6 +12,7 @@ import { Alert, Button, Modal, Textarea, useToast } from './ui'
 export function ReportProblem({ kind, refId = '' }: { kind: ReportKind; refId?: string }) {
   const { t } = useI18n()
   const { toast } = useToast()
+  const mascot = useMascot()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -25,6 +27,7 @@ export function ReportProblem({ kind, refId = '' }: { kind: ReportKind; refId?: 
       setOpen(false)
       setText('')
       toast(t('report.thanks'))
+      mascot.flash('love', 3000, { text: t('mascot.thanks') })
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 429 ? t('report.limit') : t('report.failed'))
     } finally {

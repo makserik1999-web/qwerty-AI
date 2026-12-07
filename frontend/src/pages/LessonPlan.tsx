@@ -36,6 +36,7 @@ import type {
   SubjectId,
 } from '../lib/types'
 import { formatDate } from '../lib/utils'
+import { failureOf, useMascot, useMascotWhile } from '../mascot/context'
 
 type Status = 'idle' | 'generating' | 'ready' | 'error'
 
@@ -55,6 +56,7 @@ export function LessonPlan() {
   const { t, lang } = useI18n()
   const { toast } = useToast()
   const { explainLang } = useStore()
+  const mascot = useMascot()
 
   const [subject, setSubject] = useState<SubjectId>('physics')
   const [grade, setGrade] = useState(8)
@@ -72,6 +74,9 @@ export function LessonPlan() {
   const [doc, setDoc] = useState<LessonPlanDocument | null>(null)
   const [dirty, setDirty] = useState(false)
   const [history, setHistory] = useState<Plan[]>([])
+
+  // Thinks while the plan is written; once it is on screen, the teacher works.
+  useMascotWhile(status === 'generating', 'think')
 
   /* The list of past plans. Loaded once; a new plan is added to it as it is
      made, so the list does not need re-fetching each time. */
@@ -116,7 +121,10 @@ export function LessonPlan() {
       })
       show(plan)
       setHistory((prev) => [plan, ...prev])
+      mascot.done()
     } catch (error) {
+      const why = failureOf(error)
+      if (why) mascot.failed(why)
       // The server's own words when there are any - the generator is down, the
       // hour's quota is spent - because they say what to do next.
       // The server's sentence when it has one: it says whether to wait, to

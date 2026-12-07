@@ -268,7 +268,7 @@ async def me(request: Request):
 
 @router.patch("/api/auth/profile")
 async def update_profile(body: ProfileRequest, request: Request):
-    """Change the display name, the email, or both.
+    """Change the display name, the email, the interface preferences.
 
     Deliberately cannot change the role. The settings screen shows it as a
     badge rather than a control, and an endpoint that accepted it would be a
@@ -304,6 +304,11 @@ async def update_profile(body: ProfileRequest, request: Request):
             if taken:
                 raise HTTPExceptionJson(409, "Email already registered")
             changes["email"] = email
+
+    if body.mascot is not None:
+        prefs = {**(user.get("prefs") or {}), "mascot": bool(body.mascot)}
+        await db.db.users.update_one({"_id": user["_id"]}, {"$set": {"prefs.mascot": prefs["mascot"]}})
+        user = {**user, "prefs": prefs}
 
     if changes:
         update: dict = {"$set": changes}

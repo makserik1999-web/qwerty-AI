@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { rateVideo, type Rating } from '../lib/api'
 import { useI18n } from '../lib/i18n'
+import { useMascot } from '../mascot/context'
 
 /**
  * 👍/👎 under a topic video. The votes decide which of a topic's versions the
@@ -9,6 +10,7 @@ import { useI18n } from '../lib/i18n'
  */
 export function VideoRating({ videoId, initial }: { videoId: string; initial?: Rating | null }) {
   const { t } = useI18n()
+  const mascot = useMascot()
   const [rating, setRating] = useState<Rating | null>(initial ?? null)
   const [busy, setBusy] = useState(false)
 
@@ -18,6 +20,8 @@ export function VideoRating({ videoId, initial }: { videoId: string; initial?: R
     setBusy(true)
     try {
       setRating(await rateVideo(videoId, next))
+      // A vote is feedback, and feedback is thanked; taking one back is not.
+      if (next !== 'none') mascot.flash('love', 2500, { text: t('mascot.thanks') })
     } catch {
       /* a lost vote is not worth an error on screen */
     } finally {

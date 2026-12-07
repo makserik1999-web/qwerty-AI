@@ -22,6 +22,9 @@ import type { Lang, SubjectId } from '../../lib/types'
 import { generationRefusal } from '../../lib/api'
 import { QuizError, createQuiz, draftQuestions } from '../api'
 import { blankChoice } from '../edit'
+import { Mascot } from '../../mascot/Mascot'
+import { failureOf, useMascot } from '../../mascot/context'
+import type { Emotion } from '../../mascot/engine'
 import type { DraftInput, Quiz } from '../types'
 
 type Mode = 'topic' | 'blank'
@@ -47,6 +50,11 @@ export function NewQuizModal({
   const [difficulty, setDifficulty] = useState<DraftInput['difficulty']>('medium')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  /* The mascot sits in the dialog itself: the backdrop covers the corner one.
+     It thinks while the questions are written and has its "Дайын!" moment
+     before the editor opens - and is not in the editor. */
+  const { enabled: mascotOn } = useMascot()
+  const [mood, setMood] = useState<Emotion | null>(null)
 
   function describe(failure: unknown): string {
     const refusal = generationRefusal(failure)
@@ -63,11 +71,13 @@ export function NewQuizModal({
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     setError('')
+    setMood(null)
     if (mode === 'topic' && !topic.trim()) {
       setError(t('quiz.new.topicNeeded'))
       return
     }
     setBusy(true)
+    if (mode === 'topic') setMood('think')
     try {
       const questions =
         mode === 'topic'
@@ -81,9 +91,15 @@ export function NewQuizModal({
         topic: mode === 'topic' ? topic.trim() : '',
         questions,
       })
+      if (mode === 'topic' && mascotOn) {
+        setMood('eureka')
+        await new Promise((resolve) => window.setTimeout(resolve, 2000))
+      }
       onCreated(quiz)
     } catch (failure) {
       setError(describe(failure))
+      const why = failureOf(failure)
+      setMood(why === 'broken' ? 'angry' : why ? 'sad' : null)
     } finally {
       setBusy(false)
     }
@@ -99,7 +115,10 @@ export function NewQuizModal({
     >
       {busy && mode === 'topic' ? (
         <div className="stack stack-md" role="status" aria-live="polite">
-          <p className="text-secondary">{t('quiz.new.writing', { n: count })}</p>
+          {mood ? <Mascot emotion={mood} size={120} className="mascot-inline" /> : null}
+          <p className="text-secondary">
+            {mood === 'eureka' ? t('mascot.ready') : t('quiz.new.writing', { n: count })}
+          </p>
           <div className="ql-writing">
             {Array.from({ length: Math.min(count, 5) }, (_, i) => (
               <div key={i} className="ql-writing__card" style={{ '--i': i } as React.CSSProperties}>
@@ -228,6 +247,7 @@ export function NewQuizModal({
             </div>
           ) : null}
 
+          {error && mood ? <Mascot emotion={mood} size={96} className="mascot-inline" /> : null}
           {error ? (
             <p className="field__error" role="alert">
               {error}

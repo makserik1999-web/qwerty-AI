@@ -1,0 +1,154 @@
+/* The mascot ---------------------------------------------------------------- */
+
+/* Signs, rays and the sleeper's "z" float over the page, so they take its
+   ink; the character's own outline stays dark on every theme. */
+:root {
+  --mascot-ink: #15233f;
+}
+[data-theme='dark'] {
+  --mascot-ink: #e9f0ff;
+}
+
+.mascot {
+  display: block;
+  overflow: visible;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mascot__hit {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The corner: bottom right, where pages keep the least - the forms and
+   their buttons are on the left (bottom left covered "Құрастыру"). Only the
+   character and its bubble take clicks; the rest of its square lets them
+   through to the page. A toast arrives at the same moments the mascot
+   reacts, so while one is up the mascot stands above it. */
+.mascot-dock {
+  position: fixed;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  z-index: 40;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  pointer-events: none;
+  animation: mascot-in var(--dur-standard, 0.2s) var(--ease, ease-out);
+  transition:
+    opacity 0.28s,
+    transform 0.28s,
+    bottom 0.25s;
+}
+
+body:has(.toast-region .toast) .mascot-dock {
+  bottom: 120px;
+}
+
+.mascot-dock .mascot {
+  width: 104px;
+  height: auto;
+}
+
+.mascot-dock .mascot__hit,
+.mascot-dock__bubble {
+  pointer-events: auto;
+}
+
+.mascot-dock.is-leaving {
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+}
+
+.mascot-dock__bubble {
+  position: relative;
+  max-width: 240px;
+  margin-bottom: 64px;
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-body-sm);
+  line-height: 1.35;
+  animation: mascot-bubble-in 0.25s var(--ease, ease-out);
+}
+
+/* The tail points back at the character, on the right. */
+.mascot-dock__bubble::before {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: 18px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+@keyframes mascot-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+  }
+}
+
+@keyframes mascot-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+/* Phone: above the tab bar, smaller. */
+@media (max-width: 1023px) {
+  .mascot-dock {
+    right: var(--space-sm);
+    bottom: calc(var(--tabbar-h) + var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.toast-region .toast) .mascot-dock {
+    bottom: calc(var(--tabbar-h) + 110px);
+  }
+  .mascot-dock .mascot {
+    width: 76px;
+    transition: width 0.25s;
+  }
+  /* Standing by on the home page, on a phone it is smaller still and
+     clicks pass through it: the page's own buttons reach that corner. */
+  .mascot-dock.is-resting .mascot {
+    width: 58px;
+  }
+  .mascot-dock.is-resting .mascot__hit {
+    pointer-events: none;
+  }
+  .mascot-dock__bubble {
+    max-width: min(240px, calc(100vw - 110px));
+    margin-bottom: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-dock,
+  .mascot-dock__bubble {
+    animation: none;
+    transition: opacity 0.28s;
+  }
+  .mascot-dock.is-leaving {
+    transform: none;
+  }
+}
+
+/* A mascot in the page itself: empty lists, a page that does not exist. */
+.mascot-inline {
+  margin-inline: auto;
+}

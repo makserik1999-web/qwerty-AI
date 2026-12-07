@@ -53,6 +53,8 @@ def _user_payload(user: Dict[str, Any]) -> Dict[str, Any]:
         # (REQUIRE_VERIFIED_EMAIL=1). The interface shows only the "check
         # your inbox" page until it is; the server refuses generation anyway.
         "verify_needed": not may_generate(user),
+        # Interface preferences. The mascot is on unless it was turned off.
+        "prefs": {"mascot": (user.get("prefs") or {}).get("mascot") is not False},
     }
     # Only for staff, and only so the interface can show the admin link. It
     # grants nothing: every /api/admin route reads the role from the account.

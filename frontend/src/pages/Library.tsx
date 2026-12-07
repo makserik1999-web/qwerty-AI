@@ -175,6 +175,7 @@ export function Library() {
         ) : library.length === 0 ? (
           <EmptyState
             icon="book"
+            sleeping
             title={t('library.emptyTitle')}
             body={t('library.emptyBody')}
             level={3}
@@ -187,6 +188,7 @@ export function Library() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon="search"
+            sleeping
             title={t('library.noResultsTitle')}
             body={t('library.noResultsBody')}
             level={3}

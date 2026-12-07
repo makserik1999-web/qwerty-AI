@@ -76,7 +76,7 @@ export function Showcase() {
           ))}
         </div>
       ) : null}
-      {items && !items.length ? <EmptyState icon="video" title={t('showcase.empty')} /> : null}
+      {items && !items.length ? <EmptyState icon="video" sleeping title={t('showcase.empty')} /> : null}
 
       {items && items.length ? (
         <ul className="showcase__grid">

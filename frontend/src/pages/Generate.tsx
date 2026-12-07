@@ -40,6 +40,7 @@ import type {
   SubjectId,
 } from '../lib/types'
 import { formatDate } from '../lib/utils'
+import { failureOf, useMascot, useMascotWhile } from '../mascot/context'
 
 type Status = 'idle' | 'generating' | 'ready' | 'error'
 type PreviewTab = 'document' | 'key'
@@ -47,6 +48,7 @@ type PreviewTab = 'document' | 'key'
 export function Generate() {
   const { t, lang } = useI18n()
   const { toast } = useToast()
+  const mascot = useMascot()
 
   const [subject, setSubject] = useState<SubjectId>('math')
   const [grade, setGrade] = useState(8)
@@ -72,6 +74,9 @@ export function Generate() {
   const active: 1 | 2 = variant === 2 && hasTwo ? 2 : 1
   const shown: AssessmentQuestion[] =
     (active === 2 ? assessment?.variant2 : assessment?.questions) ?? []
+
+  // Thinks while the paper is written; once it is on screen, the teacher works.
+  useMascotWhile(status === 'generating', 'think')
 
   function currentInput(): GenerateInput {
     return {
@@ -101,7 +106,10 @@ export function Generate() {
       setAssessment(result)
       setStatus('ready')
       toast(t('generate.saved'))
+      mascot.done()
     } catch (error) {
+      const why = failureOf(error)
+      if (why) mascot.failed(why)
       // The server's sentence when it has one: it says whether to wait, to
       // shorten the topic, or that the hour's papers are spent.
       const described = describeAuthError(error, 'auth.error.unknown')

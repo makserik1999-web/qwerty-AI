@@ -27,13 +27,20 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     let detail = ''
+    // The refusal code too ("plan_required", "plan_exhausted"): without it the
+    // page could not say a used-up plan in the teacher's language, and showed
+    // the server's English sentence instead.
+    let reason = ''
+    let data: Record<string, unknown> = {}
     try {
       const body = await response.json()
       if (body && typeof body.detail === 'string') detail = body.detail
+      if (body && typeof body.code === 'string') reason = body.code
+      if (body && typeof body === 'object') data = body
     } catch {
       /* nothing useful in the body; the status carries it */
     }
-    throw new ApiError(response.status, detail)
+    throw new ApiError(response.status, detail, reason, data)
   }
   return (await response.json()) as T
 }

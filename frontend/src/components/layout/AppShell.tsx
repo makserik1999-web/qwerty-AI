@@ -10,6 +10,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { ConsentGate } from '../auth/ConsentGate'
 import { VerifyGate } from '../auth/VerifyGate'
 import { VerifyBanner } from './VerifyBanner'
+import { MascotDock } from '../../mascot/MascotDock'
 
 interface TabDef {
   to: string
@@ -207,6 +208,7 @@ export function AppShell() {
         <ConsentGate />
         <Outlet />
       </main>
+      <MascotDock />
     </div>
   )
 }

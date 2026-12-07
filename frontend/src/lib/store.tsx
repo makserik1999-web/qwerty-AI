@@ -53,6 +53,8 @@ interface AppActions {
   signIn: (input: { email: string; password: string }) => Promise<void>
   signOut: () => Promise<void>
   updateProfile: (input: { name: string; email: string }) => Promise<void>
+  /** Shown at once, then saved; put back if the server refuses. */
+  setMascot: (on: boolean) => Promise<void>
   deleteAccount: () => Promise<void>
   /** Take an account the server just returned (after a reset, a phone code). */
   acceptUser: (found: ApiUser) => void
@@ -98,6 +100,7 @@ function toUser(found: ApiUser): User {
     hasPassword: found.has_password !== false,
     consentNeeded: found.consent_needed === true,
     verifyNeeded: found.verify_needed === true,
+    mascot: found.prefs?.mascot !== false,
   }
 }
 
@@ -242,6 +245,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setUser(toUser(await api.updateProfile({ name, email })))
   }, [])
 
+  const setMascot = useCallback<AppActions['setMascot']>(async (on) => {
+    setUser((prev) => (prev ? { ...prev, mascot: on } : prev))
+    try {
+      setUser(toUser(await api.updateProfile({ mascot: on })))
+    } catch (error) {
+      setUser((prev) => (prev ? { ...prev, mascot: !on } : prev))
+      throw error
+    }
+  }, [])
+
   const acceptUser = useCallback<AppActions['acceptUser']>((found) => {
     setUser(toUser(found))
   }, [])
@@ -343,6 +356,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signOut,
       updateProfile,
+      setMascot,
       deleteAccount,
       acceptUser,
       giveConsent,
@@ -373,6 +387,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signOut,
       updateProfile,
+      setMascot,
       deleteAccount,
       acceptUser,
       giveConsent,
