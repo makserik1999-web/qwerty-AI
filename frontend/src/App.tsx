@@ -33,6 +33,11 @@ const QuizResults = lazy(() =>
 )
 const QuizHost = lazy(() => import('./quiz/pages/QuizHost').then((m) => ({ default: m.QuizHost })))
 const Join = lazy(() => import('./quiz/pages/Join').then((m) => ({ default: m.Join })))
+// The lesson's tools and the class lists: their own chunks, like the quizzes.
+const Tools = lazy(() => import('./tools/pages/Tools').then((m) => ({ default: m.Tools })))
+const Classes = lazy(() =>
+  import('./classroom/pages/Classes').then((m) => ({ default: m.Classes })),
+)
 // Its own chunk: only staff ever open it. The server checks the role on
 // every /api/admin request regardless of what this bundle contains.
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
@@ -194,6 +199,26 @@ export function App() {
               <RequireTeacher>
                 <Lazy>
                   <QuizResults />
+                </Lazy>
+              </RequireTeacher>
+            }
+          />
+          <Route
+            path="tools"
+            element={
+              <RequireTeacher>
+                <Lazy>
+                  <Tools />
+                </Lazy>
+              </RequireTeacher>
+            }
+          />
+          <Route
+            path="classes"
+            element={
+              <RequireTeacher>
+                <Lazy>
+                  <Classes />
                 </Lazy>
               </RequireTeacher>
             }

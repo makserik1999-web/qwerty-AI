@@ -11,6 +11,7 @@ import { ConsentGate } from '../auth/ConsentGate'
 import { VerifyGate } from '../auth/VerifyGate'
 import { VerifyBanner } from './VerifyBanner'
 import { MascotDock } from '../../mascot/MascotDock'
+import { ClassroomProvider } from '../../classroom/context'
 
 interface TabDef {
   to: string
@@ -39,6 +40,7 @@ const TEACHER_TABS: TabDef[] = [
   { to: '/app/generate', labelKey: 'nav.generate', icon: 'file' },
   { to: '/app/plan', labelKey: 'nav.plan', icon: 'clipboard', shortKey: 'nav.plan.short' },
   { to: '/app/quizzes', labelKey: 'nav.quizzes', icon: 'listCheck' },
+  { to: '/app/tools', labelKey: 'nav.tools', icon: 'grid' },
   { to: '/app/showcase', labelKey: 'nav.showcase', icon: 'video' },
   { to: '/app/library', labelKey: 'nav.library', icon: 'book' },
   { to: '/app/billing', labelKey: 'nav.billing', icon: 'wallet' },
@@ -206,7 +208,10 @@ export function AppShell() {
       <main className="shell__main" id="main">
         <VerifyBanner />
         <ConsentGate />
-        <Outlet />
+        {/* The class picked for the tools and games; loaded only when one opens. */}
+        <ClassroomProvider>
+          <Outlet />
+        </ClassroomProvider>
       </main>
       <MascotDock />
     </div>

@@ -5,6 +5,31 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### «Менің сыныптарым»: class lists for the lesson tools
+
+**Added**
+
+- A teacher keeps their classes: a name and the list, pasted from Excel or
+  WhatsApp one student per line. Numbers, dates, ИИН, header rows and empty
+  lines go by themselves; the preview shows what will be stored before saving.
+- Only «Аты Т.» is stored - the interface shortens the names and the server
+  applies the same rule again. Kazakh lists put the surname first, so the
+  teacher says which order the paste is in.
+- "Бүгін жоқ": tap a student to mark them away today. The mark is for today
+  only and is gone tomorrow; those away are left out of the tools and games.
+- A new "Құралдар" section; the class picked at its top is the class of every
+  tool and game. The tools themselves come next.
+- Class lists are only ever read by the teacher's own screen and are never
+  sent to a model. Deleting a class deletes it from the database; deleting the
+  account deletes all of them.
+- `npm test` in frontend/ runs the tests of the interface's own logic
+  (Node runs them directly, nothing new installed); `make test` runs them too.
+
+**Changed**
+
+- The privacy policy says what is kept of a class list and why (version
+  2026-12-07: every account is asked to agree once more).
+
 ### The mascot
 
 **Added**

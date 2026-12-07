@@ -129,7 +129,7 @@ STATS_UTC_OFFSET_HOURS = int(os.getenv("STATS_UTC_OFFSET_HOURS", "5"))
 # when the policy changes in substance: everyone is then asked again, once, the
 # next time they open the app. Keep it equal to PRIVACY_VERSION in
 # frontend/src/content/privacy.ts.
-PRIVACY_POLICY_VERSION = "2026-10-15"
+PRIVACY_POLICY_VERSION = "2026-12-07"
 
 # Azure's free speech tier, in characters a month. The metrics page measures
 # narration against it; change it if the subscription changes.

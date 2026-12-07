@@ -46,6 +46,7 @@ export type IconName =
   | 'volumeOff'
   | 'volumeOn'
   | 'wallet'
+  | 'users'
   | 'warning'
 
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -231,6 +232,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <rect x="3" y="6" width="13" height="12" rx="2" />
       <path d="m16 10.5 5-3v9l-5-3" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2" />
+      <path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.6c2 .7 3.2 2.4 3.5 4.9" />
     </>
   ),
   warning: (

@@ -85,7 +85,7 @@ export function generationRefusal(error: unknown): StringKey | null {
 /** Status 0 means the request never arrived - offline, or the server is down. */
 export const NETWORK_ERROR = 0
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {

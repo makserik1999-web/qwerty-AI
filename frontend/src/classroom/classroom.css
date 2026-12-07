@@ -1,0 +1,199 @@
+/* «Менің сыныптарым» and the class at the top of the tools ------------------ */
+
+.classes {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .classes {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.classes__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 899px) {
+  /* A row to scroll sideways on a phone, rather than a long list above. */
+  .classes__list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: var(--space-xs);
+  }
+}
+
+.classes__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 120px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.classes__item:hover {
+  border-color: var(--primary);
+}
+
+.classes__item.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.classes__name {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body-lg);
+}
+
+.classes__count {
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
+.classes__title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+
+/* Who is here: big buttons, for a finger on the board. */
+.attendance {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* Two columns even on a phone; as many as fit on the board. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+  gap: var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .attendance {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+
+.attendance__student {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+}
+
+.attendance__student:hover {
+  border-color: var(--primary);
+}
+
+.attendance__student.is-away {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-style: dashed;
+}
+
+.attendance__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attendance__student.is-away .attendance__name {
+  text-decoration: line-through;
+}
+
+.attendance__mark {
+  flex: none;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--warning-soft);
+  color: var(--text-warning);
+}
+
+.attendance__count {
+  font-size: var(--fs-body-lg);
+}
+
+.today__pick {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.today__pick .select {
+  width: auto;
+  min-width: 120px;
+}
+
+.today--empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* What will be stored, under the paste box. */
+.roster-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.roster-preview__title {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.roster-preview__list {
+  margin: 0;
+  padding-left: 1.6em;
+  columns: 3 160px;
+  column-gap: var(--space-lg);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.roster-preview__list li {
+  break-inside: avoid;
+  padding: 1px 0;
+}
+
+.roster-preview__list li.is-duplicate {
+  color: var(--text-warning);
+  font-weight: var(--fw-semibold);
+}

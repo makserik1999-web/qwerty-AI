@@ -31,8 +31,9 @@ logs:  ## Tail logs of all services (make logs S=agent for one)
 build:  ## Rebuild images without starting
 	$(COMPOSE) build
 
-test:  ## Run the tests that need no docker (backend + agent + curated content)
+test:  ## Run the tests that need no docker (backend + agent + curated content + frontend logic)
 	$(PYTHON) -m pytest tests/backend tests/agent tests/curated
+	cd frontend && npm test
 
 test-all:  ## Run everything, including the e2e/ui suites (needs `make up`)
 	ANYQ_STACK_UP=1 $(PYTHON) -m pytest

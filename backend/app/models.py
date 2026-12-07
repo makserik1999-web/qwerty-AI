@@ -170,3 +170,28 @@ class PhoneStartRequest(BaseModel):
 class PhoneVerifyRequest(BaseModel):
     phone: str
     code: str
+
+
+class StudentIn(BaseModel):
+    """One student as the interface sends it: an id it was given, or none."""
+
+    id: Optional[str] = None
+    name: str = ""
+
+
+class ClassCreate(BaseModel):
+    name: str = ""
+    students: List[StudentIn] = Field(default_factory=list)
+
+
+class ClassUpdate(BaseModel):
+    """A partial update: only the fields present are touched."""
+
+    name: Optional[str] = None
+    students: Optional[List[StudentIn]] = None
+
+
+class AbsentUpdate(BaseModel):
+    """Who is away today, by student id. The whole list, not a change to it."""
+
+    ids: List[str] = Field(default_factory=list)

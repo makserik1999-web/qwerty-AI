@@ -34,6 +34,8 @@ async def lifespan(app: FastAPI):
     await db.db.assessments.create_index([("user_id", 1), ("created_at", -1)])
     # Lesson plans are read the same way, and were shipped without one.
     await db.db.lesson_plans.create_index([("user_id", 1), ("created_at", -1)])
+    # Class lists: a teacher's own, by name, and one name once per teacher.
+    await db.db.classes.create_index([("user_id", 1), ("name_key", 1)], unique=True)
     # The outbox other services read to learn an account is gone (the quiz
     # service, so far). Kept a month: long enough for a consumer that was
     # down to catch up, short enough that it does not grow forever.
