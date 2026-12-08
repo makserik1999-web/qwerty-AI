@@ -368,6 +368,7 @@ async def delete_account(request: Request):
     await db.db.lesson_plans.delete_many({"user_id": user_id})
     # Class lists name children: they go with the teacher, not later.
     await db.db.classes.delete_many({"user_id": user_id})
+    await db.db.games.delete_many({"user_id": user_id})
     await db.db.saved_explanations.delete_many({"user_id": user_id})
     await db.db.auth_tokens.delete_many({"user_id": user_id})
     await db.db.phone_codes.delete_many({"user_id": user_id})

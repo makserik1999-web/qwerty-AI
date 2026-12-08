@@ -18,6 +18,7 @@ from app.api import (
     classes,
     email_auth,
     exports,
+    games,
     google_auth,
     health,
     jobs,
@@ -64,6 +65,7 @@ app.include_router(reports.router)
 app.include_router(reports.admin_router)
 app.include_router(chats.router)
 app.include_router(classes.router)
+app.include_router(games.router)
 app.include_router(media.router)
 app.include_router(admin.router)
 app.include_router(admin_payments.router)

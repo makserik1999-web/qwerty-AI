@@ -5,7 +5,7 @@ cannot say what is happening right now, how long a render took, why one
 failed, which videos came out silent, or let anybody try a failure again.
 This does - one document per generation, videos and documents alike:
 
-    kind          video | assessment | lesson_plan | quiz_draft
+    kind          video | assessment | lesson_plan | quiz_draft | game
     user_id
     ref           the id the work goes by: the agent's request id for a
                   video, the plan reservation's ref for a document
@@ -41,8 +41,8 @@ from bson import ObjectId
 from app.db import db
 from app.errors import HTTPExceptionJson
 
-KINDS = ("video", "assessment", "lesson_plan", "quiz_draft")
-DOCUMENT_KINDS = ("assessment", "lesson_plan", "quiz_draft")
+KINDS = ("video", "assessment", "lesson_plan", "quiz_draft", "game")
+DOCUMENT_KINDS = ("assessment", "lesson_plan", "quiz_draft", "game")
 OPEN = ("queued", "running")
 
 # A document made in the background waits this long to be collected.

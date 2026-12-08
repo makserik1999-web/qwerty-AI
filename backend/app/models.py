@@ -191,6 +191,24 @@ class ClassUpdate(BaseModel):
     students: Optional[List[StudentIn]] = None
 
 
+class GameGenerateRequest(BaseModel):
+    """Which game to write. Only these fields reach the model - never a name
+    from the class list, which this request has no field for."""
+
+    kind: str
+    topic: str
+    subject: str
+    grade: int
+    lang: str
+
+
+class GameUpdateRequest(BaseModel):
+    """The teacher's edits to a saved game: its title, or its content whole."""
+
+    title: Optional[str] = None
+    content: Optional[Dict[str, Any]] = None
+
+
 class GroupsRecord(BaseModel):
     """A split into groups the teacher used: lists of student ids."""
 

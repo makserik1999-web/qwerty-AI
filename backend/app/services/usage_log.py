@@ -5,7 +5,7 @@ when a render fails and expired after two days. Assessments, plans and chats
 can be deleted by their owners. So nothing recorded how much the product is
 used - this does, one small document per finished action:
 
-    kind        explanation | assessment | lesson_plan | quiz_draft
+    kind        explanation | assessment | lesson_plan | quiz_draft | game
     ok          False only for an explanation the agent failed
     video       an explanation that came with a video
     cached      an explanation answered from the library, not generated
@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 
 from app.db import db
 
-KINDS = ("explanation", "assessment", "lesson_plan", "quiz_draft")
+KINDS = ("explanation", "assessment", "lesson_plan", "quiz_draft", "game")
 
 
 async def log(user_id: str, kind: str, *, ok: bool = True, video: bool = False,

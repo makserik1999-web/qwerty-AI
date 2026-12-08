@@ -215,6 +215,11 @@ class AgentConnectionManager:
         """Ask the agent to write quiz questions for the quiz service."""
         return await self._request_document("quiz", "quiz", spec, timeout)
 
+    async def request_game(self, spec: dict, timeout: float) -> dict:
+        """Ask the agent for a game's content (the kinds that are not quiz
+        questions - those go through request_quiz)."""
+        return await self._request_document("game", "game", spec, timeout)
+
     def resolve_assessment(self, request_id: str, payload: dict) -> bool:
         """Hand an agent's document to whoever asked for it.
 

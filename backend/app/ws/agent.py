@@ -151,12 +151,12 @@ async def websocket_agent_endpoint(websocket: WebSocket):
             # value the API returns, and a field nobody asked for should not
             # make that trip just because the agent sent it.
             if data.get("type") in ("assessment_result", "lesson_plan_result",
-                                    "quiz_result"):
+                                    "quiz_result", "game_result"):
                 agent_manager.resolve_assessment(request_id, {
                     k: v for k, v in data.items()
                     if k in ("questions", "total_marks", "requested",
                              "plan", "minutes_planned", "dropped_codes",
-                             "dropped", "error")
+                             "dropped", "content", "error")
                 })
                 continue
 

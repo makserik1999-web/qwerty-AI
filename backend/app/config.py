@@ -264,6 +264,26 @@ QUIZ_DRAFT_MAX_PER_HOUR = int(os.getenv("QUIZ_DRAFT_MAX_PER_HOUR", "60"))
 QUIZ_DRAFT_TIMEOUT_SEC = float(os.getenv("QUIZ_DRAFT_TIMEOUT_SEC", "120"))
 
 
+# ============== Games on the classroom board ==============
+# Written by the same agent, kept per teacher and replayed for free. Every
+# field of the request reaches a prompt, so the sets are closed - wider than
+# the documents' ones, because a game suits a history or a language lesson as
+# well as a physics one, and the younger grades too.
+GAME_SUBJECTS = CONTENT_SUBJECTS + (
+    "kazakh", "russian", "english", "literature", "history", "geography", "other")
+GAME_LANGUAGES = CONTENT_LANGUAGES
+GAME_GRADES = tuple(range(1, 12))
+GAME_TOPIC_MAX_LEN = 200
+# Making a game counts; playing a saved one does not. Free and trial accounts
+# get a few a week, Ұстаз is unlimited up to a fair-use ceiling a month.
+GAMES_FREE_PER_WEEK = int(os.getenv("GAMES_FREE_PER_WEEK", "2"))
+GAMES_FAIR_USE = int(os.getenv("GAMES_FAIR_USE", "100"))
+GAMES_MAX_PER_HOUR = int(os.getenv("GAMES_MAX_PER_HOUR", "20"))
+# Per attempt; a reply that fails the checks is asked for once more.
+GAMES_TIMEOUT_SEC = float(os.getenv("GAMES_TIMEOUT_SEC", "120"))
+GAMES_KEPT = 300
+
+
 # ============== Lesson plans (Қысқа мерзімді жоспар) ==============
 # The short-term plan a teacher submits for every lesson. The subjects,
 # languages and grades are the assessment ones - same curriculum, same

@@ -372,6 +372,25 @@ async def _handle_quiz(websocket, request_id: str, spec: Dict[str, Any]) -> None
               flush=True)
 
 
+async def _handle_game(websocket, request_id: str, spec: Dict[str, Any]) -> None:
+    """Write a classroom game's content - one text call, like a quiz."""
+    from anyq.games import generate_game
+
+    telemetry.new_run(request_id, str(spec.get("topic") or ""), kind="game")
+    try:
+        result = await generate_game(spec)
+    finally:
+        telemetry.write()
+
+    payload: Dict[str, Any] = {"type": "game_result", "request_id": request_id}
+    payload.update(result)
+    try:
+        await _send_json(websocket, payload)
+    except Exception as e:  # noqa: BLE001 - the socket may have gone
+        print(f"Failed to send game for {request_id}: {type(e).__name__}: {e}",
+              flush=True)
+
+
 async def _handle_classify(websocket, request_id: str, text: str) -> None:
     """Is a question general or about one problem, and which topic is it?
 
@@ -436,7 +455,8 @@ async def _authenticate(websocket) -> bool:
             # is for.
             # "heartbeat": a small status frame every half minute - how much
             # is queued, whether a render is running - for the admin panel.
-            "features": ["embed", "classify", "assessment", "lesson_plan", "quiz", "ack",
+            # "game": the classroom games that are not quiz questions.
+            "features": ["embed", "classify", "assessment", "lesson_plan", "quiz", "game", "ack",
                          "heartbeat"],
         }))
         raw = await asyncio.wait_for(
@@ -714,6 +734,16 @@ async def agent_client() -> None:
                             spec = data.get("spec")
                             asyncio.create_task(
                                 _handle_quiz(
+                                    websocket, request_id, spec if isinstance(spec, dict) else {}
+                                )
+                            )
+                            continue
+
+                        # A classroom game's content, for the same reason.
+                        if data.get("type") == "game":
+                            spec = data.get("spec")
+                            asyncio.create_task(
+                                _handle_game(
                                     websocket, request_id, spec if isinstance(spec, dict) else {}
                                 )
                             )

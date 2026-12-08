@@ -8,7 +8,7 @@ does not exist.
 from fastapi import APIRouter, Request
 
 from app.errors import HTTPExceptionJson
-from app.repositories import lesson_plans
+from app.repositories import games, lesson_plans
 from app.security.roles import require_user
 from app.services import jobs
 
@@ -28,6 +28,8 @@ async def job_status(job_id: str, request: Request):
     elif job.get("status") == "done":
         if job.get("kind") == "lesson_plan" and job.get("output_id"):
             reply["lesson_plan"] = await lesson_plans.get_lesson_plan(job["output_id"], str(user["_id"]))
+        elif job.get("kind") == "game" and job.get("output_id"):
+            reply["game"] = await games.get(str(user["_id"]), job["output_id"])
         elif job.get("kind") == "quiz_draft":
             # Handed over once; a second look finds nothing, and the page says so.
             reply["result"] = job.get("result")
