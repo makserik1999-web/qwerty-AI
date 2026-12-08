@@ -55,6 +55,16 @@ export type IconName =
   | 'trophy'
   | 'pin'
   | 'warning'
+  | 'gamepad'
+  | 'crown'
+  | 'letters'
+  | 'ban'
+  | 'brush'
+  | 'rope'
+  | 'castle'
+  | 'eraser'
+  | 'undo'
+  | 'bolt'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   alert: (
@@ -299,6 +309,63 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M12 10v4M12 17.5v.01" />
     </>
   ),
+  gamepad: (
+    <>
+      <path d="M7 7h10a5 5 0 0 1 4.6 6.9l-1 2.4a2.6 2.6 0 0 1-4.3.8L14.5 15h-5l-1.8 2.1a2.6 2.6 0 0 1-4.3-.8l-1-2.4A5 5 0 0 1 7 7Z" />
+      <path d="M8 10v3M6.5 11.5h3M15.5 11h.01M17.5 12.5h.01" />
+    </>
+  ),
+  crown: (
+    <>
+      <path d="m3.5 8 4.5 4 4-6 4 6 4.5-4-2 10h-13l-2-10Z" />
+      <path d="M6 20.5h12" />
+    </>
+  ),
+  letters: (
+    <>
+      <rect x="3" y="5" width="8" height="14" rx="1.5" />
+      <rect x="13" y="5" width="8" height="14" rx="1.5" />
+      <path d="M5.3 15.5 7 9l1.7 6.5M5.8 13.5h2.4M15.3 9h2.2a1.6 1.6 0 0 1 0 3.2h-2.2V9Zm0 3.2h2.6a1.6 1.6 0 0 1 0 3.3h-2.6v-3.3Z" />
+    </>
+  ),
+  ban: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m6 6 12 12" />
+    </>
+  ),
+  brush: (
+    <>
+      <path d="M20 4 11 13" />
+      <path d="M10.5 13.5c-2.2-.4-4.2 1-4.5 3.2-.2 1.4-1 2.3-2.5 2.8 2.7 1.5 7.5 1.2 8.3-2.3.3-1.6-.2-3-1.3-3.7Z" />
+    </>
+  ),
+  rope: (
+    <>
+      <path d="M2.5 12c2 -2.5 3.5 2.5 5.5 0s3.5 2.5 5.5 0 3.5 2.5 5.5 0 1.5-1 2.5 0" />
+      <path d="M12 7v10" />
+      <path d="M12 7l3 1.5-3 1.5" />
+    </>
+  ),
+  castle: (
+    <>
+      <path d="M4 20V8h3v2h2V8h6v2h2V8h3v12H4Z" />
+      <path d="M10 20v-4a2 2 0 0 1 4 0v4M4 8V4l2 1.5M20 8V4l-2 1.5" />
+    </>
+  ),
+  eraser: (
+    <>
+      <path d="m14.5 4.5 5 5-9 9H6l-2.5-2.5a1.5 1.5 0 0 1 0-2.1L14.5 4.5Z" />
+      <path d="m9 10 5 5M10.5 18.5H20" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M9 7 4.5 11.5 9 16" />
+      <path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2" />
+    </>
+  ),
+  bolt: <path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />,
 }
 
 interface IconProps {

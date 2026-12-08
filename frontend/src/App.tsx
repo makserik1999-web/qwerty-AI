@@ -39,6 +39,9 @@ const ToolPage = lazy(() => import('./tools/pages/Tools').then((m) => ({ default
 const Classes = lazy(() =>
   import('./classroom/pages/Classes').then((m) => ({ default: m.Classes })),
 )
+// The games too; the two animated ones fetch Phaser on top, when opened.
+const Games = lazy(() => import('./games/pages/Games').then((m) => ({ default: m.Games })))
+const GamePage = lazy(() => import('./games/pages/GamePage').then((m) => ({ default: m.GamePage })))
 // Its own chunk: only staff ever open it. The server checks the role on
 // every /api/admin request regardless of what this bundle contains.
 const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
@@ -220,6 +223,26 @@ export function App() {
               <RequireTeacher>
                 <Lazy>
                   <ToolPage />
+                </Lazy>
+              </RequireTeacher>
+            }
+          />
+          <Route
+            path="games"
+            element={
+              <RequireTeacher>
+                <Lazy>
+                  <Games />
+                </Lazy>
+              </RequireTeacher>
+            }
+          />
+          <Route
+            path="games/:id"
+            element={
+              <RequireTeacher>
+                <Lazy>
+                  <GamePage />
                 </Lazy>
               </RequireTeacher>
             }

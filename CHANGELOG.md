@@ -5,6 +5,46 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### «Ойындар»: eight games for the class, on one screen
+
+**Added**
+
+- A new "Ойындар" section. The teacher writes a topic, picks the subject,
+  grade and language, and the game is made by the same model as the rest -
+  then checked against a strict schema (asked again once if it does not fit,
+  then a clear message and the mascot is cross). Before playing, the content
+  can be read and edited; what cannot be played cannot be saved.
+  - Жарыс: a timed quiz for 2-4 teams with a scoreboard.
+  - Миллионер: ten questions easiest first, «50/50», «Сыныптан сұрау» (the
+    teacher puts the class's hands on the board), safe steps 5 and 10.
+  - Өз ойыным: topics × 100-500, played cells go dark.
+  - Сөзл: a key word in six tries, coloured letters, an on-screen keyboard
+    with ә ғ қ ң ө ұ ү һ і; the board's own keyboard works too.
+  - Тыйым сөз: a term and its forbidden words, a turn clock, «тапты /
+    өткізу / тыйым сөз айтты».
+  - Сурет сал, тап: a drawing board for mouse, finger and stylus (pressure
+    makes the line thicker); the word is shown only on purpose.
+  - Арқан тарту and Қамал: animated in Phaser, which is fetched only when one
+    of these two opens. In Қамал every student of a team is a knight with
+    their name; bonuses fall at random with the same chances for both teams.
+- Teams come from the class picked at the top, split the way «Топқа бөлу»
+  splits; or plain named teams. The names never leave the screen: the model
+  gets the kind, topic, subject, grade, language and a count, and a test
+  checks that no name reaches it.
+- Saved games are played again, edited and deleted for free. Making one
+  counts: two in any seven days without Ұстаз, up to 100 in thirty days with
+  it (`GAMES_FREE_PER_WEEK`, `GAMES_FAIR_USE`).
+- The mascot hosts every game (it laughs at a right answer, is surprised by a
+  lucky bonus, has its joy at a win) and announces the games once.
+- `ASSETS_LICENSES.md`: all graphics and sounds are drawn or synthesised in
+  this repository; Phaser is MIT.
+
+**Changed**
+
+- The agent declares a new `game` feature. Until the agent is rebuilt, the
+  three quiz games already work and the other five say the generator is
+  unavailable.
+
 ### «Мұғалім құралдары»: seven tools for the lesson
 
 **Added**

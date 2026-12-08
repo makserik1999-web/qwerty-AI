@@ -17,6 +17,8 @@ const NEVER: RegExp[] = [
   /^\/app\/billing/,
   // One quiz: its editor, and the results of a run.
   /^\/app\/quizzes\/[^/]+/,
+  // A game on the board has its own host: the mascot inside the game.
+  /^\/app\/games\/[^/]+/,
 ]
 
 export function mascotPlace(pathname: string): Place {

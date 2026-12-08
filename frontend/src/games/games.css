@@ -1,0 +1,1150 @@
+/* The games: for the board and the projector ------------------------------- */
+
+.game-tile {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.allowance-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+}
+
+.allowance-note.is-out {
+  background: var(--warning-soft);
+}
+
+.row-end {
+  justify-content: flex-end;
+}
+
+.saved-games {
+  margin-top: var(--space-xl);
+}
+
+.saved-games .section-title {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+
+ul.saved-games__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.saved-game {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.saved-game__icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.saved-game__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.saved-game__title {
+  font-weight: var(--fw-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-game__meta {
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.game-writing {
+  align-items: center;
+  text-align: center;
+  padding: var(--space-lg) 0;
+}
+
+/* Setup ------------------------------------------------------------------ */
+
+.game-setup__about {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.game-setup__title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+}
+
+.teams-setup__bar {
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.teams-setup__title {
+  margin: 0;
+  font-size: var(--fs-h4);
+}
+
+ul.teams-setup__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-md);
+}
+
+.teams-setup__team {
+  padding: var(--space-md);
+  border: 2px solid var(--team);
+  border-top-width: 8px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.teams-setup__name {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--team);
+  font: inherit;
+  font-size: var(--fs-h4);
+  font-weight: 800;
+}
+
+.teams-setup__members {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
+}
+
+/* One game on the board -------------------------------------------------- */
+
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.game__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 72px;
+}
+
+.game__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.game__actions--column {
+  flex-direction: column;
+}
+
+.game__ask {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-md);
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: var(--fw-bold);
+}
+
+.game__turn {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--team, var(--primary));
+  color: #fff;
+}
+
+.game__big {
+  margin: 0;
+  font-size: clamp(28px, 4.5vw, 64px);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.game__hint-line {
+  margin: 0;
+  font-size: clamp(16px, 1.8vw, 24px);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.game__stage-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  border: 2px dashed var(--team, var(--border));
+}
+
+.game-host {
+  flex: none;
+  margin-left: auto;
+}
+
+.game-clock {
+  --share: 1;
+  width: 96px;
+  height: 96px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--share) * 360deg), var(--border) 0);
+}
+
+.game-clock span {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-clock.is-low {
+  background: conic-gradient(var(--error) calc(var(--share) * 360deg), var(--border) 0);
+  animation: game-pulse 1s infinite;
+}
+
+.team-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.team-buttons__btn {
+  min-height: 64px;
+  min-width: 140px;
+  padding: 0 var(--space-lg);
+  border: 3px solid var(--team);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--team);
+  font: inherit;
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+
+.team-buttons__btn:hover:not(:disabled),
+.team-buttons__btn.is-on {
+  background: var(--team);
+  color: #fff;
+}
+
+.team-buttons__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.team-buttons__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.game-finale {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) 0;
+  text-align: center;
+}
+
+.game-finale__title {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 72px);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.game-finale__detail {
+  width: 100%;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* A question with four options -------------------------------------------- */
+
+.question-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.question-board__number {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.question-board__text {
+  margin: 0;
+  font-size: clamp(22px, min(3vw, 5vh), 44px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+ol.question-board__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.question-board__option button {
+  width: 100%;
+  height: 100%;
+  min-height: clamp(52px, 8vh, 72px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 3px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: clamp(17px, min(2.1vw, 3.4vh), 30px);
+  font-weight: var(--fw-semibold);
+  text-align: left;
+  cursor: default;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.question-board__option button:enabled {
+  cursor: pointer;
+}
+
+.question-board__option button:enabled:hover {
+  border-color: var(--primary);
+}
+
+.question-board__letter {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.question-board__option.is-picked button {
+  border-color: #f2b84b;
+  background: #fff6df;
+  color: #14203a;
+}
+
+.question-board__option.is-right button {
+  border-color: var(--success);
+  background: var(--success);
+  color: #fff;
+}
+
+.question-board__option.is-right .question-board__letter {
+  background: #fff;
+  color: var(--success);
+}
+
+.question-board__option.is-wrong button {
+  border-color: var(--error);
+  background: var(--error);
+  color: #fff;
+}
+
+.question-board__option.is-dim button {
+  opacity: 0.45;
+}
+
+.question-board__option.is-gone button {
+  visibility: hidden;
+}
+
+.question-board__why {
+  margin: 0;
+  font-size: clamp(16px, 1.6vw, 22px);
+  color: var(--text-secondary);
+}
+
+/* Миллионер ---------------------------------------------------------------- */
+
+.millionaire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--space-lg);
+}
+
+.millionaire__lifelines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.millionaire__poll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-lg);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+
+.millionaire__poll .caption {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+.millionaire__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.millionaire__bar.is-gone {
+  opacity: 0.3;
+}
+
+.millionaire__bar-track {
+  width: 56px;
+  height: 140px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: var(--radius-md);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.millionaire__bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #8b7cf6, #197be6);
+  transition: height 0.3s;
+}
+
+.millionaire__bar-votes {
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.millionaire__bar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.millionaire__bar-buttons button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+ol.millionaire__ladder {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius-lg);
+  background: #14203a;
+  color: #cfe0ff;
+  align-self: start;
+}
+
+.millionaire__rung {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.millionaire__rung.is-safe {
+  color: #f2b84b;
+}
+
+.millionaire__rung.is-done {
+  opacity: 0.55;
+}
+
+.millionaire__rung.is-now {
+  background: #f2b84b;
+  color: #14203a;
+  opacity: 1;
+}
+
+/* Өз ойыным ---------------------------------------------------------------- */
+
+.jeopardy__board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.jeopardy__column {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.jeopardy__topic {
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: #14203a;
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(14px, 1.5vw, 20px);
+  text-align: center;
+}
+
+.jeopardy__cell {
+  min-height: clamp(48px, 8.5vh, 76px);
+  border: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #197be6, #8b7cf6);
+  color: #f2b84b;
+  font: inherit;
+  font-size: clamp(22px, 2.6vw, 38px);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.jeopardy__cell:hover:not(:disabled) {
+  transform: scale(1.03);
+}
+
+.jeopardy__cell:disabled {
+  background: var(--border);
+  cursor: default;
+}
+
+.jeopardy__clue-head {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.jeopardy__clue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, #197be6, #6d5ce8);
+  color: #fff;
+  text-align: center;
+}
+
+.jeopardy__clue-text {
+  margin: 0;
+  font-size: clamp(26px, 3.6vw, 52px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.jeopardy__answer {
+  margin: 0;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: #f2b84b;
+  color: #14203a;
+  font-size: clamp(22px, 3vw, 42px);
+  font-weight: 800;
+}
+
+/* Сөзл --------------------------------------------------------------------- */
+
+.wordle__grid {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+}
+
+.wordle__row {
+  display: grid;
+  /* Sized by the screen's height too: six rows and a keyboard on a projector. */
+  grid-template-columns: repeat(var(--size), clamp(34px, min(6vw, 6.2vh), 68px));
+  gap: 8px;
+}
+
+.wordle__row.is-shaking {
+  animation: game-shake 0.4s;
+}
+
+.wordle__tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  font-size: clamp(20px, min(3.4vw, 3.6vh), 40px);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.wordle__tile.is-typed {
+  border-color: var(--text-secondary);
+  animation: tool-pop 0.12s var(--ease);
+}
+
+.wordle__tile.is-hit,
+.wordle__tile.is-near,
+.wordle__tile.is-miss {
+  color: #fff;
+  animation: game-flip 0.45s both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.wordle__tile.is-hit {
+  border-color: #1fa67a;
+  background: #1fa67a;
+}
+
+.wordle__tile.is-near {
+  border-color: #e0a21b;
+  background: #e0a21b;
+}
+
+.wordle__tile.is-miss {
+  border-color: #6b7686;
+  background: #6b7686;
+}
+
+.wordle__end,
+.wordle__help {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.wordle__verdict {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 40px);
+  font-weight: 800;
+  color: var(--error);
+}
+
+.wordle__verdict.is-won {
+  color: var(--success);
+}
+
+.wordle__hint {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(16px, 1.8vw, 24px);
+  color: var(--text-secondary);
+}
+
+.wordle__keyboard {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 820px);
+  margin: 0 auto;
+}
+
+.wordle__keys {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.wordle__key {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 60px;
+  height: clamp(40px, 5.6vh, 58px);
+  padding: 0 2px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--border);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: clamp(16px, 1.8vw, 24px);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wordle__key--wide {
+  flex-grow: 1.8;
+  max-width: 110px;
+  font-size: clamp(13px, 1.3vw, 17px);
+}
+
+.wordle__key.is-hit {
+  background: #1fa67a;
+  color: #fff;
+}
+
+.wordle__key.is-near {
+  background: #e0a21b;
+  color: #fff;
+}
+
+.wordle__key.is-miss {
+  background: #6b7686;
+  color: #fff;
+}
+
+/* Тыйым сөз ---------------------------------------------------------------- */
+
+.taboo-card {
+  align-self: center;
+  width: min(100%, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 4px solid var(--team, var(--primary));
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.taboo-card__term {
+  margin: 0;
+  font-size: clamp(30px, 4.4vw, 60px);
+  font-weight: 800;
+  text-align: center;
+  color: var(--team, var(--primary));
+}
+
+ul.taboo-card__banned {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-md) 0 0;
+  width: 100%;
+  border-top: 2px dashed var(--border);
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.taboo-card__banned li {
+  font-size: clamp(20px, 2.4vw, 32px);
+  font-weight: var(--fw-semibold);
+  color: var(--error);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.taboo-card.is-hidden {
+  min-height: 220px;
+  justify-content: center;
+  border-style: dashed;
+}
+
+.taboo-card__cover {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 30px);
+  color: var(--text-secondary);
+}
+
+/* Сурет сал, тап ----------------------------------------------------------- */
+
+.pictionary__board {
+  position: relative;
+}
+
+.pictionary__board.is-resting {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.pictionary__word {
+  margin: 0;
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: #f2b84b;
+  color: #14203a;
+  font-size: clamp(30px, 4.4vw, 60px);
+  font-weight: 800;
+}
+
+.pictionary__peek {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: rgb(20 32 58 / 0.75);
+}
+
+.drawing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.drawing__canvas {
+  width: 100%;
+  height: clamp(320px, 52vh, 720px);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.drawing__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.drawing__color {
+  width: 40px;
+  height: 40px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.drawing__color.is-on {
+  border-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--primary);
+}
+
+.drawing__size,
+.drawing__tool {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.drawing__size span {
+  display: block;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+
+.drawing__size.is-on,
+.drawing__tool.is-on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.drawing__tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.drawing__sep {
+  width: 1px;
+  height: 32px;
+  background: var(--border);
+}
+
+/* Phaser ------------------------------------------------------------------- */
+
+.phaser-stage {
+  position: relative;
+  /* As wide as fits under 40% of the screen's height, at the scene's shape. */
+  width: min(100%, calc(40vh * 960 / 440));
+  margin: 0 auto;
+  aspect-ratio: 960 / 440;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(180deg, #a9e6f7 0%, #dff5fc 70%);
+}
+
+.phaser-stage__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.phaser-stage__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  color: #14203a;
+  text-align: center;
+}
+
+.castle__teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.castle__team {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: 2px solid var(--team);
+  border-radius: var(--radius-lg);
+}
+
+.castle__team > strong {
+  color: var(--team);
+  font-size: 20px;
+}
+
+.castle__knights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.castle__knight {
+  padding: 6px 12px;
+  border: 2px solid var(--team);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.castle__knight:hover:not(:disabled) {
+  background: var(--team);
+  color: #fff;
+}
+
+.castle__knight:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Content editor ----------------------------------------------------------- */
+
+ol.content-editor,
+div.content-editor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-md);
+}
+
+.content-editor__item {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.content-editor__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.content-editor__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.content-editor__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.content-editor__option.is-right span {
+  color: var(--success);
+  font-weight: 800;
+}
+
+.content-editor__option .input {
+  flex: 1;
+}
+
+.content-editor__title {
+  font-weight: var(--fw-bold);
+}
+
+.content-editor__clue {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: start;
+}
+
+.content-editor__value {
+  padding-top: 10px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.content-editor__row {
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.content-editor__word {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Motion ------------------------------------------------------------------- */
+
+@keyframes game-flip {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes game-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes game-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Phones and narrow windows ---------------------------------------------- */
+
+@media (max-width: 760px) {
+  .millionaire {
+    grid-template-columns: 1fr;
+  }
+
+  ol.millionaire__ladder {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  ol.question-board__options,
+  .content-editor__options,
+  .castle__teams {
+    grid-template-columns: 1fr;
+  }
+
+  .content-editor__clue,
+  .content-editor__row {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-game {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordle__tile,
+  .wordle__row.is-shaking,
+  .game-clock.is-low {
+    animation: none !important;
+  }
+}

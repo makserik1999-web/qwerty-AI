@@ -68,6 +68,7 @@ const KIND_LABEL: Record<UsageEntry['kind'], string> = {
   assessment: 'БЖБ / ТЖБ',
   lesson_plan: 'поурочный план',
   quiz_draft: 'квиз (ИИ)',
+  game: 'игра',
 }
 
 const ACTION_LABEL: Record<string, string> = {

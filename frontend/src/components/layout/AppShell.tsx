@@ -41,6 +41,7 @@ const TEACHER_TABS: TabDef[] = [
   { to: '/app/plan', labelKey: 'nav.plan', icon: 'clipboard', shortKey: 'nav.plan.short' },
   { to: '/app/quizzes', labelKey: 'nav.quizzes', icon: 'listCheck' },
   { to: '/app/tools', labelKey: 'nav.tools', icon: 'grid' },
+  { to: '/app/games', labelKey: 'nav.games', icon: 'gamepad' },
   { to: '/app/showcase', labelKey: 'nav.showcase', icon: 'video' },
   { to: '/app/library', labelKey: 'nav.library', icon: 'book' },
   { to: '/app/billing', labelKey: 'nav.billing', icon: 'wallet' },

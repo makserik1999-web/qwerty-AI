@@ -107,7 +107,10 @@ interface Memory {
 
 /* A new feature is announced once, with surprise, on a home-page visit that
    had no greeting - never on top of one. */
-const NEWS = [{ id: 'tools-2026-12', role: 'teacher', text: 'mascot.news.tools', to: '/app/tools' }] as const
+const NEWS = [
+  { id: 'tools-2026-12', role: 'teacher', text: 'mascot.news.tools', to: '/app/tools' },
+  { id: 'games-2026-12', role: 'teacher', text: 'mascot.news.games', to: '/app/games' },
+] as const
 
 const MEMORY_KEY = 'akron.mascot.v1'
 /** Set at sign-up when a colleague's invite link brought the teacher. */

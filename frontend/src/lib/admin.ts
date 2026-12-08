@@ -39,7 +39,7 @@ export interface AdminUser {
 
 export interface UsageEntry {
   at: string | null
-  kind: 'explanation' | 'assessment' | 'lesson_plan' | 'quiz_draft'
+  kind: 'explanation' | 'assessment' | 'lesson_plan' | 'quiz_draft' | 'game'
   ok: boolean
   video: boolean
   cached: boolean
@@ -310,7 +310,7 @@ export function editVideo(id: string, changes: { title?: string; topic_id?: stri
 
 export interface AdminJob {
   id: string
-  kind: 'video' | 'assessment' | 'lesson_plan' | 'quiz_draft'
+  kind: 'video' | 'assessment' | 'lesson_plan' | 'quiz_draft' | 'game'
   user_id: string
   email: string
   status: 'queued' | 'running' | 'done' | 'failed'

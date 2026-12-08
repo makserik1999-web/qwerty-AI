@@ -16,6 +16,7 @@ const KIND_LABEL: Record<string, string> = {
   assessment: 'БЖБ/ТЖБ',
   lesson_plan: 'план урока',
   quiz_draft: 'квиз (ИИ)',
+  game: 'игра',
 }
 
 const STATUS_LABEL: Record<AdminJob['status'], string> = {
@@ -116,6 +117,7 @@ const KIND_FILTERS = [
   { value: 'lesson_plan', label: 'Планы' },
   { value: 'assessment', label: 'БЖБ/ТЖБ' },
   { value: 'quiz_draft', label: 'Квизы' },
+  { value: 'game', label: 'Игры' },
 ]
 
 export function JobsSection() {
