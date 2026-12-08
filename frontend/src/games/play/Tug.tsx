@@ -92,11 +92,15 @@ export function Tug({ content, teams, settings, onExit }: PlayProps<'tug'>) {
   return (
     <div className="game game--tug">
       <Confetti fire={fire} />
-      <div className="game__top">
-        <Clock left={left} total={settings.seconds} />
-        <Host emotion={host.emotion} />
+      <div className="stage-wrap">
+        <PhaserStage<TugApi> make={makeScene} onReady={attach} />
+        <div className="stage-wrap__clock">
+          <Clock left={left} total={settings.seconds} />
+        </div>
+        <div className="stage-wrap__host">
+          <Host emotion={host.emotion} />
+        </div>
       </div>
-      <PhaserStage<TugApi> make={makeScene} onReady={attach} />
       {winner === null ? (
         <>
           <QuestionBoard

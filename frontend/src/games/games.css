@@ -779,8 +779,8 @@ ol.millionaire__ladder {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-xl) var(--space-lg);
+  gap: var(--space-sm);
+  padding: clamp(12px, 3vh, 32px) var(--space-lg);
   border-radius: var(--radius-lg);
   border: 4px solid var(--team, var(--primary));
   background: var(--surface-raised);
@@ -789,7 +789,7 @@ ol.millionaire__ladder {
 
 .taboo-card__term {
   margin: 0;
-  font-size: clamp(30px, 4.4vw, 60px);
+  font-size: clamp(28px, min(4.4vw, 7vh), 60px);
   font-weight: 800;
   text-align: center;
   color: var(--team, var(--primary));
@@ -807,7 +807,7 @@ ul.taboo-card__banned {
 }
 
 .taboo-card__banned li {
-  font-size: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(18px, min(2.4vw, 4vh), 32px);
   font-weight: var(--fw-semibold);
   color: var(--error);
   text-decoration: line-through;
@@ -867,7 +867,7 @@ ul.taboo-card__banned {
 
 .drawing__canvas {
   width: 100%;
-  height: clamp(320px, 52vh, 720px);
+  height: clamp(220px, 44vh, 720px);
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
   background: #fff;
@@ -938,8 +938,8 @@ ul.taboo-card__banned {
 
 .phaser-stage {
   position: relative;
-  /* As wide as fits under 40% of the screen's height, at the scene's shape. */
-  width: min(100%, calc(40vh * 960 / 440));
+  /* As wide as fits under a third of the screen's height, at the scene's shape. */
+  width: min(100%, calc(34vh * 960 / 440));
   margin: 0 auto;
   aspect-ratio: 960 / 440;
   border-radius: var(--radius-lg);
@@ -1083,6 +1083,183 @@ div.content-editor {
   text-transform: uppercase;
   font-weight: 800;
   letter-spacing: 0.08em;
+}
+
+/* One screen, no scrolling: down to a 1280x720 projector ------------------ */
+
+.tool.is-full:has(.game) {
+  padding: var(--space-md) var(--space-lg);
+}
+
+.game__top {
+  min-height: 0;
+}
+
+.game .game-clock {
+  width: clamp(60px, 11vh, 96px);
+  height: clamp(60px, 11vh, 96px);
+}
+
+.game .game-clock span {
+  width: 82%;
+  height: 82%;
+  font-size: clamp(17px, 3.4vh, 26px);
+}
+
+.game-host svg {
+  width: clamp(60px, 12vh, 110px);
+  height: auto;
+}
+
+.question-board {
+  gap: clamp(8px, 2vh, 20px);
+}
+
+.question-board__why {
+  font-size: clamp(14px, 2.2vh, 20px);
+}
+
+/* In a game the scoreboard is one line a team: name, points, buttons. */
+.game .scoreboard {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-sm);
+}
+
+.game .scoreboard__team {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 6px 14px;
+}
+
+.game .scoreboard__team.is-leading::before {
+  top: -12px;
+  right: 8px;
+  font-size: 22px;
+}
+
+.game .scoreboard__team.is-turn {
+  transform: none;
+}
+
+.game .scoreboard__name {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(16px, 2.6vh, 22px);
+}
+
+.game .scoreboard__points {
+  font-size: clamp(28px, 6vh, 52px);
+}
+
+.game .scoreboard__buttons {
+  flex-wrap: nowrap;
+}
+
+.game .scoreboard__btn {
+  min-width: 38px;
+  min-height: 34px;
+  font-size: 15px;
+}
+
+/* The animated games: the clock and the host sit on the scene itself. */
+.stage-wrap {
+  position: relative;
+}
+
+.stage-wrap__clock,
+.stage-wrap__host {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+}
+
+.stage-wrap__clock {
+  left: 8px;
+}
+
+.stage-wrap__host {
+  right: 8px;
+}
+
+.stage-wrap .game-clock span {
+  background: rgb(255 255 255 / 0.92);
+}
+
+.game--tug .question-board__why,
+.game--castle .question-board__why {
+  display: none;
+}
+
+.castle__actions {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.castle__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.castle__bar .game__ask {
+  font-size: clamp(16px, 2.6vh, 24px);
+}
+
+/* The four options in one row on a wide board, under a scene. */
+@media (min-width: 900px) {
+  .game--tug ol.question-board__options,
+  .game--castle ol.question-board__options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Сөзл on a wide board: the grid on the left, the keyboard on the right. */
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  .game--wordle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'grid side'
+      'grid keys';
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .game--wordle .game__top {
+    grid-area: top;
+  }
+
+  .game--wordle .wordle__grid {
+    grid-area: grid;
+  }
+
+  .game--wordle .wordle__end,
+  .game--wordle .wordle__help {
+    grid-area: side;
+  }
+
+  .game--wordle .wordle__keyboard {
+    grid-area: keys;
+    align-self: end;
+  }
+
+  .game--wordle .wordle__row {
+    grid-template-columns: repeat(var(--size), clamp(34px, min(6vw, 8.4vh), 72px));
+  }
+}
+
+.castle__knight {
+  padding: 3px 10px;
+  font-size: 14px;
+}
+
+.castle__team {
+  padding: 6px 10px;
 }
 
 /* Motion ------------------------------------------------------------------- */

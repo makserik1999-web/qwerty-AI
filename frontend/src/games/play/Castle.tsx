@@ -127,11 +127,17 @@ export function Castle({ content, teams, settings, onExit }: PlayProps<'castle'>
   return (
     <div className="game game--castle">
       <Confetti fire={fire} />
-      <div className="game__top">
-        {timed ? <Clock left={left} total={settings.minutes * 60} /> : <span />}
-        <Host emotion={host.emotion} />
+      <div className="stage-wrap">
+        <PhaserStage<CastleApi> make={makeScene} onReady={attach} />
+        {timed ? (
+          <div className="stage-wrap__clock">
+            <Clock left={left} total={settings.minutes * 60} />
+          </div>
+        ) : null}
+        <div className="stage-wrap__host">
+          <Host emotion={host.emotion} />
+        </div>
       </div>
-      <PhaserStage<CastleApi> make={makeScene} onReady={attach} />
       {!falling ? (
         <>
           <QuestionBoard
@@ -139,8 +145,20 @@ export function Castle({ content, teams, settings, onExit }: PlayProps<'castle'>
             number={t('games.questionOf', { n: index + 1, total: questions.length })}
             reveal={revealed}
           />
-          <div className="game__actions game__actions--column">
-            <p className="game__ask">{t('castle.who')}</p>
+          <div className="castle__actions">
+            <div className="castle__bar">
+              <p className="game__ask">{t('castle.who')}</p>
+              <div className="row row-wrap">
+                {!revealed ? (
+                  <Button variant="ghost" icon="eye" onClick={() => setRevealed(true)}>
+                    {t('games.showAnswer')}
+                  </Button>
+                ) : null}
+                <Button variant="primary" iconAfter="arrowRight" onClick={next}>
+                  {index + 1 >= questions.length ? t('games.finish') : t('games.next')}
+                </Button>
+              </div>
+            </div>
             <div className="castle__teams">
               {pair.map((team, ti) => (
                 <div key={ti} className="castle__team" style={{ '--team': teamColor(ti) } as React.CSSProperties}>
@@ -160,16 +178,6 @@ export function Castle({ content, teams, settings, onExit }: PlayProps<'castle'>
                   </div>
                 </div>
               ))}
-            </div>
-            <div className="row row-wrap">
-              {!revealed ? (
-                <Button size="lg" variant="ghost" icon="eye" onClick={() => setRevealed(true)}>
-                  {t('games.showAnswer')}
-                </Button>
-              ) : null}
-              <Button variant="primary" size="lg" iconAfter="arrowRight" onClick={next}>
-                {index + 1 >= questions.length ? t('games.finish') : t('games.next')}
-              </Button>
             </div>
           </div>
         </>
