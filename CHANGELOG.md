@@ -5,6 +5,22 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### Formulas typeset in answers
+
+**Fixed**
+
+- Explanations showed maths as typed: `x^(n + 1) / (n + 1)`, `5 * x`,
+  `∫ x^4 dx`. The explanation prompt said "plain text", so the model never
+  used the $...$ LaTeX the page already typesets. It now writes every power,
+  fraction, root and integral in LaTeX.
+- Answers stored before this (history, the library, the answer cache) are
+  typed back into maths when shown: a stretch with a power, root or integral
+  that parses as a whole expression becomes a formula, a line that is only a
+  formula is centred. Anything that does not parse stays as written.
+- Fractions inside a sentence are set full size instead of shrunk.
+- PPTX export writes the LaTeX out in symbols (x⁵/5, √(x + 1)) instead of
+  putting `$\frac{…}{…}$` on the slide.
+
 ### «Ойындар»: eight games for the class, on one screen
 
 **Added**

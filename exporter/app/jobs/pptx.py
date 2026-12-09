@@ -27,6 +27,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
 
 from app import ffmpeg
+from app.jobs.readable_math import readable
 
 # Not Noto Sans, which the plan suggested: a deck is opened on someone else's
 # computer, and Arial is the widest font that actually carries the Kazakh
@@ -107,7 +108,8 @@ def run_pptx(source: Path, destination: Path, params: Dict[str, Any],
              max_bytes: int, on_progress: Callable[[int], None]) -> Dict[str, Any]:
     title = str(params.get("source_title") or "Akron").strip()
     body = str(params.get("educator_text") or "")
-    steps = _paragraphs(body)
+    # LaTeX and Markdown are for the site; a text box shows them as typed.
+    steps = _paragraphs(readable(body))
     wanted = max(MIN_STEPS, min(MAX_STEPS, len(steps) or MIN_STEPS))
 
     duration = ffmpeg.probe_duration(source)
