@@ -157,6 +157,8 @@ services:
       # the cache key, the agent turns it into a manim -q flag.
       - EFFORT_DEFAULT=${EFFORT_DEFAULT:-medium}
       - EXPORT_TTL_HOURS=${EXPORT_TTL_HOURS:-24}
+      # A student's written answers in any 24 hours; 0 = the library only.
+      - STUDENT_ANSWERS_PER_DAY=${STUDENT_ANSWERS_PER_DAY:-15}
     depends_on:
       mongo:
         condition: service_healthy

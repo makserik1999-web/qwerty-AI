@@ -80,6 +80,11 @@ async def decide_video_needed(state: ScienceVideoState) -> Dict[str, Any]:
     if not state.get("is_science"):
         return {"video_needed": False, "video_reason": "non-science"}
 
+    # A student's question is answered in writing: the render is what costs,
+    # and the backend asked for the explanation alone.
+    if state.get("text_only"):
+        return {"video_needed": False, "video_reason": "text-only"}
+
     # For science questions, ALWAYS generate videos
     return _heuristic_video_needed(q)
 

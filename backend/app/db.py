@@ -111,6 +111,8 @@ async def lifespan(app: FastAPI):
     # Referrals: a code per teacher, who invited whom, one reward per invitee.
     await db.db.users.create_index("referral_code", unique=True, sparse=True)
     await db.db.users.create_index("referred_by", sparse=True)
+    # A student's written answer given back by its request id (student_quota).
+    await db.db.users.create_index("student_answers.ref", sparse=True)
     await db.db.referral_rewards.create_index("invitee_id", unique=True)
     await db.db.referral_rewards.create_index([("inviter_id", 1), ("at", -1)])
     # "Something is wrong with this" from teachers.

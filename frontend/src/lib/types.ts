@@ -33,7 +33,9 @@ export type ExplanationBlock =
   | { kind: 'formula'; text: string }
   | { kind: 'step'; title: string; text: string }
 
-export type ExplanationStatus = 'complete' | 'partial'
+/** `text`: a student's written answer - no video was asked for, so none is
+ *  missing, unlike `partial`, where the animation failed. */
+export type ExplanationStatus = 'complete' | 'partial' | 'text'
 
 export interface Explanation {
   id: string

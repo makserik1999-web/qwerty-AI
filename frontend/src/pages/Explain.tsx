@@ -27,7 +27,7 @@ import {
   loadChat,
   toConversation,
 } from '../lib/chats'
-import { getPlan, refusalKey, type PlanSummary } from '../lib/api'
+import { getPlan, refusalKey, type PlanSummary, type StudentAnswers } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import {
   AgentError,
@@ -59,8 +59,17 @@ export function Explain() {
   // What the plan has left, shown by the button so a refusal is never the
   // first a teacher hears of a limit.
   const [plan, setPlan] = useState<PlanSummary | null>(null)
+  // A student's count instead: written answers left today.
+  const [answers, setAnswers] = useState<StudentAnswers | null>(null)
   const refreshPlan = useCallback(async () => {
-    if (user?.role !== 'teacher') return
+    if (user?.role !== 'teacher') {
+      try {
+        setAnswers((await getPlan()).student_answers ?? null)
+      } catch {
+        /* the hint is optional; the server still enforces the limit */
+      }
+      return
+    }
     try {
       const found = (await getPlan()).plan
       setPlan(found)
@@ -180,10 +189,11 @@ export function Explain() {
         // A used-up plan saddens the mascot; a broken generator angers it. Not
         // a slow answer (it is still being made) and not a question of rights.
         if (refusal) mascotFailed(code === 'plan_required' ? 'plan' : 'limit')
+        else if (code === 'student_limit') mascotFailed('limit')
         else if (error instanceof AgentError && code !== 'teacher_only' && code !== 'email_unverified')
           mascotFailed('broken')
         setRefused(
-          code === 'teacher_only'
+          code === 'teacher_only' || code === 'student_limit'
             ? 'role'
             : code === 'email_unverified'
               ? 'email'
@@ -196,6 +206,10 @@ export function Explain() {
             ? t('explain.timedOut')
             : error instanceof AgentError && error.code === 'teacher_only'
               ? t('explain.teacherOnly')
+              : error instanceof AgentError && error.code === 'student_limit'
+                ? error.nextAt
+                  ? t('explain.studentLimitUntil', { time: formatDateTime(error.nextAt, lang) })
+                  : t('explain.studentLimit')
               : refusal
                 ? t(refusal)
                 : error instanceof AgentError
@@ -207,7 +221,7 @@ export function Explain() {
         void refreshPlan()
       }
     },
-    [ask, effort, mascotDone, mascotFailed, narration, orientation, outputLang, refreshPlan, t, voice, videoLength],
+    [ask, effort, lang, mascotDone, mascotFailed, narration, orientation, outputLang, refreshPlan, t, voice, videoLength],
   )
 
   function onSubmit(event: React.FormEvent) {
@@ -305,7 +319,11 @@ export function Explain() {
         <div className="page__heading">
           <h1 className="page__title">{t('explain.title')}</h1>
           <p className="page__subtitle">
-            {user?.role === 'teacher' ? defaultLangLabel : t('explain.studentNote')}
+            {user?.role === 'teacher'
+              ? defaultLangLabel
+              : answers
+                ? t('explain.studentNoteLeft', { left: answers.left, limit: answers.limit })
+                : t('explain.studentNote')}
           </p>
         </div>
         <Button icon="plus" onClick={newConversation}>
@@ -537,8 +555,11 @@ export function Explain() {
 
             {state === 'error' ? (
               <Alert
-                tone="error"
-                title={t('explain.errorTitle')}
+                // Not being allowed something is not a failure: a student's
+                // used-up day or a teacher-only video is said plainly, without
+                // "something went wrong" over it.
+                tone={refused === 'role' ? 'info' : 'error'}
+                title={refused === 'role' ? undefined : t('explain.errorTitle')}
                 action={
                   refused === 'plan' ? (
                     <LinkButton to="/app/billing" variant="secondary">

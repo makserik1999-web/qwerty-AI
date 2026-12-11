@@ -5,6 +5,30 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### Students get written answers
+
+**Added**
+
+- A student's new question is answered in writing: the step-by-step
+  explanation with its formulas, without the video. Before this a student got
+  an answer only if the library already had one, and "videos are made by
+  teachers" otherwise. Videos stay a teacher's; ready ones from the library
+  are open to everybody, as before.
+- Counted per account: `STUDENT_ANSWERS_PER_DAY` (15) in any 24 hours. The
+  Explain page says how many are left; a used-up day says when the next one
+  opens. An answer that failed is not counted. `0` switches written answers
+  off.
+- The agent declares `text_only`; an older agent is never sent a student's
+  question (it would render the video), and the student is refused as before.
+- A written answer is saved as one: reopened from history it shows as an
+  answer, not as an animation that failed.
+
+**Changed**
+
+- Being refused (a used-up day, a teacher-only video) is shown as a notice,
+  not under "something went wrong"; the mascot no longer offers a student the
+  Ұстаз plan.
+
 ### Formulas typeset in answers
 
 **Fixed**

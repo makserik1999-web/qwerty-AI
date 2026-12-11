@@ -306,7 +306,8 @@ class AgentConnectionManager:
                             narration: bool = True, narration_voice: str = "aigul",
                             video_length: str = "", effort: str = "",
                             watermark: Optional[str] = None,
-                            output_language: str = "", orientation: str = ""):
+                            output_language: str = "", orientation: str = "",
+                            text_only: bool = False):
         """Hand one question to the agent, and wait to be told it arrived.
 
         The wait is the point. This used to end at send_json, which reports
@@ -358,6 +359,10 @@ class AgentConnectionManager:
                 **({"output_language": output_language} if output_language else {}),
                 # Portrait only when asked: an older agent never sees the field.
                 **({"orientation": orientation} if orientation == "portrait" else {}),
+                # A student's question: the written explanation, no video.
+                # Only sent to an agent that declares `text_only`, so an older
+                # one is never asked for something it would render anyway.
+                **({"text_only": True} if text_only else {}),
             })
 
             if ack is not None:
@@ -402,6 +407,13 @@ async def _refund_quietly(request_id: str) -> None:
         await release(request_id)
     except Exception as e:  # noqa: BLE001 - a refund must never break a sweep
         print(f"plan release failed for {request_id}: {type(e).__name__}: {e}")
+    try:
+        from app.services import student_quota
+
+        # And a student's written answer, which is counted apart from both.
+        await student_quota.release(request_id)
+    except Exception as e:  # noqa: BLE001 - a refund must never break a sweep
+        print(f"student answer release failed for {request_id}: {type(e).__name__}: {e}")
 
 
 async def _notify_pending_failures(message: str):

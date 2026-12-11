@@ -283,6 +283,12 @@ GAMES_MAX_PER_HOUR = int(os.getenv("GAMES_MAX_PER_HOUR", "20"))
 GAMES_TIMEOUT_SEC = float(os.getenv("GAMES_TIMEOUT_SEC", "120"))
 GAMES_KEPT = 300
 
+# A student's new question is answered in writing - one model call, no render
+# - this many times in any 24 hours. Videos stay a teacher's (paid) thing; the
+# library's ready ones are open to everybody. 0 turns written answers off and
+# a student is back to the library only.
+STUDENT_ANSWERS_PER_DAY = int(os.getenv("STUDENT_ANSWERS_PER_DAY", "15"))
+
 
 # ============== Lesson plans (Қысқа мерзімді жоспар) ==============
 # The short-term plan a teacher submits for every lesson. The subjects,

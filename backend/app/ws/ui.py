@@ -30,7 +30,7 @@ from app.repositories.messages import save_message
 from app.security.origins import _is_allowed_origin
 from app.security.sessions import _user_from_token
 from app.security.verified import EMAIL_UNVERIFIED, may_generate
-from app.services import cache_service, jobs, plans, quota, topic_cache, usage_log
+from app.services import cache_service, jobs, plans, quota, student_quota, topic_cache, usage_log
 from app.validators import (
     _validate_chat_id,
     _validate_prompt,
@@ -251,12 +251,15 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
                 await usage_log.log(user_id, "explanation", cached=True, video=True)
                 return
 
-        # Making a new answer is for teachers. A student still gets whatever
-        # the library already holds - that costs a couple of reads - but a
-        # generation is a paid model call. Read from the account, like every
-        # other access decision, never from the frame. The code lets the
-        # interface say it in the reader's language.
-        if ((account or {}).get("role") or USER_ROLE_DEFAULT) != "teacher":
+        # Making a new video is for teachers. A student still gets whatever
+        # the library already holds - that costs a couple of reads - and a new
+        # question is answered in writing: the explanation without the render,
+        # counted per day (student_quota). Read from the account, like every
+        # other access decision, never from the frame. Without written answers
+        # (switched off, or an agent too old to skip the video) the student is
+        # refused as before, with a code the interface translates.
+        text_only = ((account or {}).get("role") or USER_ROLE_DEFAULT) != "teacher"
+        if text_only and not (student_quota.enabled() and "text_only" in agent_manager.agent_features):
             await websocket.send_json({
                 "type": "error",
                 "data": {
@@ -314,10 +317,27 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
 
         # One video off the plan, taken before anything is saved and given
         # back if no video comes of it. The request id names the reservation.
+        # A student's written answer is counted instead, on its own daily list.
         request_id = str(uuid.uuid4())
+        if text_only:
+            try:
+                await student_quota.reserve(account, request_id)
+            except student_quota.StudentLimitReached as limit:
+                await websocket.send_json({
+                    "type": "error",
+                    "data": {
+                        "message": "Today's written answers are used up. "
+                                   "Answers already in the library still work.",
+                        "chat_id": chat_id,
+                        "code": "student_limit",
+                        "next_at": limit.next_at.isoformat() if limit.next_at else None,
+                    },
+                })
+                return
         try:
-            entitlement = await plans.reserve(entitlement.user if entitlement else account,
-                                              "videos", request_id)
+            if not text_only:
+                entitlement = await plans.reserve(entitlement.user if entitlement else account,
+                                                  "videos", request_id)
         except plans.PlanRefusal as refusal:
             await websocket.send_json({
                 "type": "error",
@@ -347,7 +367,10 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
             # for, or the next asker gets the wrong kind of video.
             "variant": variant,
             # A trial video carries a watermark; the cache gets the clean copy.
-            "watermark": entitlement.watermark,
+            "watermark": None if text_only else entitlement.watermark,
+            # A student's written answer: saved and shown as one, never as a
+            # video that failed.
+            "text_only": text_only,
             # General or specific, and the topic: decides whether the video
             # is filed for the next person who asks.
             "classification": classification,
@@ -363,6 +386,7 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
             "voice": voice, "video_length": video_length, "effort": effort,
             "variant": variant, "classification": classification,
             "output_language": output_language, "orientation": orientation,
+            "text_only": text_only,
         })
         try:
             await agent_manager.send_to_agent(
@@ -375,15 +399,17 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
                 narration_voice=voice,
                 video_length=video_length,
                 effort=effort,
-                watermark=entitlement.watermark,
+                watermark=None if text_only else entitlement.watermark,
                 output_language=output_language,
                 orientation=orientation,
+                text_only=text_only,
             )
         except Exception as e:
             agent_manager.pending_requests.pop(request_id, None)
             # Nothing was rendered, so nothing is owed.
             await quota.refund(request_id)
             await plans.release(request_id)
+            await student_quota.release(request_id)
             await jobs.finish(request_id, ok=False, error_type="delivery")
             # A request the agent never confirmed is not a failure the person
             # has to understand - it is one they can simply retry, and saying

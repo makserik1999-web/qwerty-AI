@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter, Request
 
+from app.config import USER_ROLE_DEFAULT
 from app.errors import HTTPExceptionJson
 from app.security.cookies import _cookie_token
 from app.security.sessions import _user_from_token
-from app.services import plans
+from app.services import plans, student_quota
 
 router = APIRouter()
 
@@ -42,8 +43,13 @@ async def my_plan(request: Request):
     user = await _signed_in(request)
     offers = [_offer(p) for p in await plans.list_plans() if p and p.get("kind") != "trial"]
     trial = await plans.get_plan(plans.TRIAL)
-    return {"plan": await plans.summary(user), "offers": offers,
-            "trial_limits": (trial or {}).get("limits")}
+    reply = {"plan": await plans.summary(user), "offers": offers,
+             "trial_limits": (trial or {}).get("limits")}
+    # A student's written answers for the day: the only thing a student has
+    # a count of, and the Explain page says how many are left.
+    if (user.get("role") or USER_ROLE_DEFAULT) != "teacher" and student_quota.enabled():
+        reply["student_answers"] = await student_quota.allowance(user)
+    return reply
 
 
 @router.post("/api/plan/pause")

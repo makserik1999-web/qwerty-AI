@@ -62,6 +62,10 @@ class ScienceVideoState(TypedDict, total=False):
     # the frame to match.
     orientation: str
 
+    # A student's question: the written explanation only, never a video. Set
+    # by the backend from the account, not by anything the asker typed.
+    text_only: bool
+
     # manim
     manim_script: str
     video_path: str

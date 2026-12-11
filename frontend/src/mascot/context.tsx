@@ -184,6 +184,7 @@ export function MascotProvider({ children }: { children: React.ReactNode }) {
   )
 
   const userId = user?.id ?? ''
+  const isTeacher = user?.role === 'teacher'
   const done = useCallback(() => {
     const first = userId ? !readMemory(userId).made : false
     if (userId) writeMemory(userId, { made: true })
@@ -195,13 +196,14 @@ export function MascotProvider({ children }: { children: React.ReactNode }) {
       if (why === 'limit' || why === 'plan') {
         flash('sad', 7000, {
           text: t(why === 'plan' ? 'mascot.plan' : 'mascot.limit'),
-          action: { label: t('mascot.limitAction'), to: '/app/billing' },
+          // The plans are a teacher's; a student has no billing page to go to.
+          action: isTeacher ? { label: t('mascot.limitAction'), to: '/app/billing' } : undefined,
         })
       } else {
         flash('angry', 4000, { text: t('mascot.failed') })
       }
     },
-    [flash, t],
+    [flash, isTeacher, t],
   )
   const notePlan = useCallback(
     (kind: string) => {

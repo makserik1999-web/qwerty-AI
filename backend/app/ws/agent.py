@@ -15,7 +15,7 @@ from app.config import (
     CACHE_ENABLED,
 )
 from app.repositories.messages import save_message
-from app.services import cache_service, jobs, plans, quota, topic_cache, usage_log
+from app.services import cache_service, jobs, plans, quota, student_quota, topic_cache, usage_log
 from app.ws.manager import _notify_pending_failures, agent_manager, ui_manager
 
 router = APIRouter()
@@ -191,6 +191,7 @@ async def websocket_agent_endpoint(websocket: WebSocket):
                 except Exception as e:
                     print(f"quota refund failed: {type(e).__name__}: {e}")
                 await plans.release(request_id)
+                await student_quota.release(request_id)
                 await usage_log.log(user_id, "explanation", ok=False)
                 await jobs.finish(request_id, ok=False,
                                   error_type=str(data.get("error_type") or "agent_error"),
@@ -250,11 +251,15 @@ async def websocket_agent_endpoint(websocket: WebSocket):
                 except Exception as e:
                     print(f"topic cache write failed: {type(e).__name__}: {e}")
 
+            # A student's written answer: there was never going to be a video,
+            # so the interface must not offer to "try the animation again".
+            text_only = bool(request_info.get("text_only")) and not video_url
             if status == "complete" and response_text:
                 try:
                     msg_data = await save_message(
                         chat_id, "assistant", response_text,
                         video_url=video_url, video_cache_id=video_cache_id,
+                        text_only=text_only,
                     )
                 except Exception as e:
                     print(f"Failed to save assistant message: {type(e).__name__}: {e}")
@@ -269,6 +274,7 @@ async def websocket_agent_endpoint(websocket: WebSocket):
                         "video_url": video_url,
                         "timestamp": msg_data["timestamp"],
                         "subject": subject,
+                        **({"text_only": True} if text_only else {}),
                         **({"video_cache_id": video_cache_id,
                             "rating": {"up": 0, "down": 0, "mine": 0}} if video_cache_id else {}),
                     },

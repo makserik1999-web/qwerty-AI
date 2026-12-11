@@ -179,6 +179,10 @@ async def process_request(payload: Dict[str, Any]) -> Dict[str, Any]:
         # A 9:16 video for a phone. Absent - every older backend - is landscape.
         if payload.get("orientation") == "portrait":
             initial["orientation"] = "portrait"
+        # A student's question: the explanation without the video. Absent -
+        # every older backend, and every teacher - renders as before.
+        if payload.get("text_only") is True:
+            initial["text_only"] = True
 
         if image_data:
             if isinstance(image_data, list):
@@ -456,8 +460,10 @@ async def _authenticate(websocket) -> bool:
             # "heartbeat": a small status frame every half minute - how much
             # is queued, whether a render is running - for the admin panel.
             # "game": the classroom games that are not quiz questions.
+            # "text_only": a question answered in writing, with no video - what
+            # a student gets for a question the library has no answer to.
             "features": ["embed", "classify", "assessment", "lesson_plan", "quiz", "game", "ack",
-                         "heartbeat"],
+                         "heartbeat", "text_only"],
         }))
         raw = await asyncio.wait_for(
             websocket.recv(), timeout=AGENT_HANDSHAKE_TIMEOUT_SEC

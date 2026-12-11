@@ -348,10 +348,21 @@ export interface PlanOffer {
   fair_use?: Partial<PerResource<number>>
 }
 
+/** A student's written answers in the last 24 hours. */
+export interface StudentAnswers {
+  limit: number
+  used: number
+  left: number
+  /** When one comes back, if none are left. */
+  nextAt: string | null
+}
+
 export async function getPlan(): Promise<{
   plan: PlanSummary
   offers: PlanOffer[]
   trial_limits: Partial<PerResource<number | null>> | null
+  /** Only for a student, while written answers are on. */
+  student_answers?: StudentAnswers
 }> {
   return request('/plan')
 }

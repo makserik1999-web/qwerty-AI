@@ -10,7 +10,8 @@ from app.db import db
 
 async def save_message(chat_id: str, role: str, content: str,
                        screenshots: List[Dict[str, Any]] = None,
-                       video_url: str = None, video_cache_id: str = None) -> dict:
+                       video_url: str = None, video_cache_id: str = None,
+                       text_only: bool = False) -> dict:
     """Save a message to the database."""
     message = {
         "chat_id": chat_id,
@@ -23,6 +24,9 @@ async def save_message(chat_id: str, role: str, content: str,
     # The topic video this answer is (or became): what its rating applies to.
     if video_cache_id:
         message["video_cache_id"] = video_cache_id
+    # A student's answer is written on purpose: no video was asked for.
+    if text_only:
+        message["text_only"] = True
     result = await db.db.messages.insert_one(message)
 
     update_fields = {"updated_at": datetime.now(timezone.utc)}
@@ -100,5 +104,6 @@ async def get_chat_messages(chat_id: str) -> list:
             "video_url": msg.get("video_url"),
             "timestamp": timestamp.isoformat(),
             **({"video_cache_id": msg["video_cache_id"]} if msg.get("video_cache_id") else {}),
+            **({"text_only": True} if msg.get("text_only") else {}),
         })
     return messages

@@ -51,7 +51,7 @@ export const kk = {
 
   'role.student': 'Оқушы',
   'role.teacher': 'Мұғалім',
-  'role.studentDesc': 'Кітапханадағы дайын түсіндірмелер мен анимациялар, мұғалім кодымен квиздер.',
+  'role.studentDesc': 'Сұрағыңа жазбаша түсіндірме, кітапханадағы дайын анимациялар, мұғалім кодымен квиздер.',
   'role.teacherDesc': 'Жаңа түсіндірме-бейнелер, БЖБ/ТЖБ, сабақ жоспарлары және квиздер.',
 
   'nav.explain': 'Түсіндіру',
@@ -286,6 +286,9 @@ export const kk = {
   'explain.newChat': 'Жаңа сұрақ',
   'explain.teacherOnly': 'Жаңа бейнені мұғалім аккаунты жасайды. Кітапханада дайын жауабы бар сұрақтар оқушыға да ашық.',
   'explain.studentNote': 'Жауаптар дайын кітапханадан алынады. Жаңа бейнені мұғалім жасайды.',
+  'explain.studentNoteLeft': 'Жаңа сұраққа жазбаша түсіндірме беріледі: бүгін тағы {left}/{limit}. Анимациялар кітапханадан алынады.',
+  'explain.studentLimit': 'Бүгінгі жазбаша жауаптар таусылды. Кітапханада дайын жауабы бар сұрақтар ашық.',
+  'explain.studentLimitUntil': 'Бүгінгі жазбаша жауаптар таусылды, келесісі {time} ашылады. Кітапханадағы дайын жауаптар қазір де ашық.',
   'explain.historyEmpty': 'Әзірше сұрақ жоқ.',
   'explain.inputLabel': 'Сұрағыңыз',
   'explain.placeholder': 'Мысалы: Неге аспан көк болып көрінеді?',
@@ -1202,7 +1205,7 @@ export const ru: Record<StringKey, string> = {
 
   'role.student': 'Ученик',
   'role.teacher': 'Учитель',
-  'role.studentDesc': 'Готовые объяснения с анимацией из библиотеки и квизы по коду учителя.',
+  'role.studentDesc': 'Письменные объяснения на свои вопросы, готовые анимации из библиотеки и квизы по коду учителя.',
   'role.teacherDesc': 'Новые видеообъяснения, БЖБ/ТЖБ, поурочные планы и квизы.',
 
   'nav.explain': 'Объяснить',
@@ -1433,6 +1436,9 @@ export const ru: Record<StringKey, string> = {
   'explain.newChat': 'Новый вопрос',
   'explain.teacherOnly': 'Новые видео создают аккаунты учителей. Вопросы, на которые в библиотеке уже есть ответ, открыты и ученикам.',
   'explain.studentNote': 'Ответы берутся из готовой библиотеки. Новые видео создаёт учитель.',
+  'explain.studentNoteLeft': 'На новый вопрос — письменное объяснение: сегодня осталось {left} из {limit}. Анимации — из библиотеки.',
+  'explain.studentLimit': 'Письменные ответы на сегодня закончились. Вопросы, на которые в библиотеке уже есть ответ, по-прежнему открыты.',
+  'explain.studentLimitUntil': 'Письменные ответы на сегодня закончились, следующий откроется {time}. Готовые ответы из библиотеки доступны и сейчас.',
   'explain.historyEmpty': 'Вопросов пока нет.',
   'explain.inputLabel': 'Ваш вопрос',
   'explain.placeholder': 'Например: Почему небо кажется синим?',
@@ -2340,7 +2346,7 @@ export const en: Record<StringKey, string> = {
 
   'role.student': 'Student',
   'role.teacher': 'Teacher',
-  'role.studentDesc': 'Ready explanations with animations from the library, and quizzes with your teacher\'s code.',
+  'role.studentDesc': 'Written explanations for your own questions, ready animations from the library, and quizzes with your teacher\'s code.',
   'role.teacherDesc': 'New video explanations, summative assessments, lesson plans and quizzes.',
 
   'nav.explain': 'Explain',
@@ -2571,6 +2577,9 @@ export const en: Record<StringKey, string> = {
   'explain.newChat': 'New question',
   'explain.teacherOnly': 'New videos are made by teacher accounts. Questions the library already answers are open to students too.',
   'explain.studentNote': 'Answers come from the ready library. New videos are made by teachers.',
+  'explain.studentNoteLeft': 'A new question gets a written explanation: {left} of {limit} left today. Animations come from the library.',
+  'explain.studentLimit': 'Today\'s written answers are used up. Questions the library already answers still work.',
+  'explain.studentLimitUntil': 'Today\'s written answers are used up; the next one opens {time}. Answers already in the library still work.',
   'explain.historyEmpty': 'No questions yet.',
   'explain.inputLabel': 'Your question',
   'explain.placeholder': 'For example: Why does the sky look blue?',

@@ -26,6 +26,7 @@ interface ChatMessage {
   content: string
   video_url?: string | null
   video_cache_id?: string
+  text_only?: boolean
   timestamp: string
 }
 
@@ -151,8 +152,9 @@ export function explanationFromAnswer(answer: Answer): Explanation {
     markdown: answer.content,
     videoUrl: answer.videoUrl || undefined,
     // An answer with no video is not a failure of the answer: the text is
-    // there and worth reading. It is shown as partial, with a retry.
-    status: answer.videoUrl ? 'complete' : 'partial',
+    // there and worth reading. It is shown as partial, with a retry - unless
+    // it was a student's written answer, which never had a video coming.
+    status: answer.videoUrl ? 'complete' : answer.textOnly ? 'text' : 'partial',
     saved: false,
     fromCache: answer.fromCache,
     cacheMatch: answer.cacheMatch,
@@ -180,7 +182,7 @@ export function explanationFromChat(chat: ChatDetail): Explanation | null {
     markdown: answer.content,
     videoUrl: answer.video_url || undefined,
     videoCacheId: answer.video_cache_id || undefined,
-    status: answer.video_url ? 'complete' : 'partial',
+    status: answer.video_url ? 'complete' : answer.text_only ? 'text' : 'partial',
     saved: false,
   }
 }

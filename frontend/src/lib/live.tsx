@@ -81,6 +81,8 @@ export interface Answer {
   /** The topic video this answer is, if it was filed or served by topic. */
   videoCacheId: string
   rating: { up: number; down: number; mine: number } | null
+  /** A student's written answer: no video was asked for, so none is missing. */
+  textOnly: boolean
 }
 
 /** How long the video should run. The seconds are approximate on purpose -
@@ -128,11 +130,14 @@ interface Pending {
 export class AgentError extends Error {
   /** A machine-readable reason, when the server gave one (e.g. teacher_only). */
   readonly code: string
+  /** When a used-up daily count opens again (student_limit), ISO; '' if not said. */
+  readonly nextAt: string
 
-  constructor(message: string, code = '') {
+  constructor(message: string, code = '', nextAt = '') {
     super(message)
     this.name = 'AgentError'
     this.code = code
+    this.nextAt = nextAt
   }
 }
 
@@ -230,6 +235,7 @@ export function LiveProvider({
             matchedQuestion: str(data.matched_question),
             videoCacheId: str(data.video_cache_id),
             rating: readRating(data.rating),
+            textOnly: data.text_only === true,
           }),
         )
         return
@@ -239,7 +245,9 @@ export function LiveProvider({
         if (!pending) return
         const chatId = str(data.chat_id)
         if (pending.chatId && chatId && chatId !== pending.chatId) return
-        settle((p) => p.reject(new AgentError(str(data.message) || 'agent error', str(data.code))))
+        settle((p) =>
+          p.reject(new AgentError(str(data.message) || 'agent error', str(data.code), str(data.next_at))),
+        )
       }
     },
     [settle],
