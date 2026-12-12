@@ -295,8 +295,8 @@ class PlanEdit(_Reasoned):
     title: Optional[str] = None
     price: Optional[int] = None
     limits: Optional[Dict[str, Optional[int]]] = None
-    carryover_cap: Optional[int] = None
     # Per resource; a null value takes that resource's carry-over or ceiling away.
+    # Videos have no carry-over any more, so there is no `carryover_cap` to set.
     carryover_caps: Optional[Dict[str, Optional[int]]] = None
     fair_use: Optional[Dict[str, Optional[int]]] = None
     max_effort: Optional[str] = None
@@ -489,12 +489,8 @@ async def edit_plan(plan_id: str, body: PlanEdit, actor=Depends(require_staff)):
                 raise HTTPExceptionJson(400, f"{key} out of range")
             limits[key] = value
         changes["limits"] = limits
-    if body.carryover_cap is not None:
-        if not 0 <= body.carryover_cap <= 1000:
-            raise HTTPExceptionJson(400, "carryover_cap out of range")
-        changes["carryover_cap"] = body.carryover_cap
     if body.carryover_caps is not None:
-        allowed = [r for r in plans.CARRY_RESOURCES if r != "videos"]
+        allowed = list(plans.CARRY_RESOURCES)
         changes["carryover_caps"] = _per_resource(plan.get("carryover_caps"), body.carryover_caps,
                                                   allowed, "carry-over")
     if body.fair_use is not None:

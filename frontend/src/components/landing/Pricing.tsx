@@ -132,7 +132,6 @@ export function Pricing({ audience, plans }: { audience: Audience; plans: Public
             t('landing.price.item.plansMonth', { count: month.limits?.lesson_plans ?? 0 }),
             t('landing.price.item.gamesUnlimited'),
             t('landing.price.item.hd'),
-            t('landing.price.item.carry'),
           ],
         }]
       : []),

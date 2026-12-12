@@ -257,7 +257,7 @@ class TestUstazPeriods:
         assert ent.kind == plans.ON_USTAZ and ent.available("videos") == 20
         assert ent.available("quiz_drafts") is None  # unlimited
 
-    def test_unused_videos_carry_into_the_next_month(self, backend, account, plans):
+    def test_unused_videos_do_not_carry_into_the_next_month(self, backend, account, plans):
         _, user = self._user(backend, account)
         user = run_db(plans.grant(user, plans.USTAZ_MONTH, months=3, now=utc(2026, 10, 5, 9)))
         run_db(backend.db.db.users.update_one({"_id": user["_id"]}, {"$set": {"period.used.videos": 15}}))
@@ -265,16 +265,18 @@ class TestUstazPeriods:
 
         ent = run_db(plans.resolve(user, now=utc(2026, 11, 6)))
 
-        assert ent.carryover == 5
-        assert ent.available("videos") == 25
+        assert ent.carryover == 0
+        assert ent.available("videos") == 20
 
-    def test_the_carry_over_is_capped(self, backend, account, plans):
+    def test_videos_carried_before_the_change_last_their_month(self, backend, account, plans):
+        """A month that already had videos carried in keeps them; the next starts at the plan's."""
         _, user = self._user(backend, account)
         user = run_db(plans.grant(user, plans.USTAZ_MONTH, months=3, now=utc(2026, 10, 5, 9)))
         run_db(backend.db.db.users.update_one({"_id": user["_id"]}, {"$set": {"period.carryover": 20}}))
         user = doc(backend, str(user["_id"]))
+        assert run_db(plans.resolve(user, now=utc(2026, 10, 20))).available("videos") == 40
         ent = run_db(plans.resolve(user, now=utc(2026, 11, 6)))
-        assert ent.carryover == 20  # 20 + 20 unused, capped at 20
+        assert ent.carryover == 0 and ent.available("videos") == 20
 
     def test_extra_videos_are_spent_after_the_month(self, backend, account, plans):
         _, user = self._user(backend, account)
@@ -549,7 +551,7 @@ class TestPaperCarryOver:
 
         assert ent.carry("assessments") == 5
         assert ent.available("assessments") == 25
-        assert ent.carryover == 20  # videos carry as they always did
+        assert ent.carryover == 0  # videos do not carry; papers do
 
     def test_the_paper_carry_over_is_capped(self, backend, account, plans):
         _, user = self._month(backend, account, plans)
@@ -575,6 +577,7 @@ class TestPaperCarryOver:
         user = run_db(plans.pause(doc(backend, client.user["id"]), now=utc(2026, 6, 20)))
         ent = run_db(plans.resolve(user, now=utc(2026, 9, 1, 12)))
         assert ent.kind == plans.ON_USTAZ and ent.carry("assessments") == 8
+        assert ent.carryover == 0  # no videos kept over the summer
 
 
 class TestQuizFairUse:
@@ -682,7 +685,7 @@ class TestPlanSettings:
             assert response.json()["fair_use"] == {}
             refused = admin.put("/api/admin/plans/ustaz_month",
                                 json={"carryover_caps": {"videos": 5}, "reason": "Тест"})
-            assert refused.status_code == 400  # videos have their own field
+            assert refused.status_code == 400  # videos do not carry at all
         finally:
             run_db(backend.db.db.plans.delete_one({"_id": "ustaz_month"}))
 

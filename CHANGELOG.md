@@ -5,6 +5,17 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### Videos no longer carry into the next month
+
+**Changed**
+
+- Unused videos end with their month: a new period starts with exactly the
+  plan's videos (Ұстаз: 20), over the summer pause too. БЖБ/ТЖБ still carry,
+  up to their cap. Videos a month already carried in before this stay until
+  that month ends.
+- The admin panel has no "video carry-over cap" any more; the landing page
+  and the plan page no longer promise it.
+
 ### The landing page: features, prices, a question without an account
 
 **Added**

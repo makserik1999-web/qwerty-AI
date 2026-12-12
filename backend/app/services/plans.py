@@ -9,7 +9,8 @@ An account is on one of three footings:
             for the moment a teacher actually needs a paper.
     ustaz   Ұстаз, the subscription: by the month or for the school year
             (September to May). Counted in monthly periods from the day it
-            started; unused videos and БЖБ/ТЖБ carry into the next period.
+            started; unused БЖБ/ТЖБ carry into the next period. Videos do
+            not: a month's videos are that month's.
 
 The numbers - limits, prices, the carry-over caps, the fair-use ceilings -
 live in the `plans` collection, not here, so they can be changed from the
@@ -41,11 +42,13 @@ from app.config import EFFORT_LEVELS, USER_ROLE_DEFAULT
 from app.db import db
 
 RESOURCES = ("videos", "assessments", "quiz_drafts", "lesson_plans")
-# What a finished month may pass on. Videos carried first and keep their own
-# field for it (`carryover_cap`, `period.carryover`); the rest go by name in
-# `carryover_caps` and `period.carried`. БЖБ/ТЖБ carry because they come in
-# a rush at the end of a term, not evenly through it.
-CARRY_RESOURCES = ("videos", "assessments")
+# What a finished month may pass on, by name in `carryover_caps` and
+# `period.carried`. БЖБ/ТЖБ carry because they come in a rush at the end of a
+# term, not evenly through it. Videos used to carry too (`carryover_cap`,
+# `period.carryover`) and no longer do: unused videos end with their month.
+# `period.carryover` is still read, so videos a month already carried in
+# before the change stay until that month ends; a new period starts it at 0.
+CARRY_RESOURCES = ("assessments",)
 
 TRIAL = "trial"
 USTAZ_MONTH = "ustaz_month"
@@ -71,14 +74,14 @@ DEFAULT_PLANS: List[Dict[str, Any]] = [
         "_id": USTAZ_MONTH, "kind": "subscription", "title": "Ұстаз · ай", "price": 4990,
         "period": "month", "audience": AUDIENCE_TEACHER,
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
-        "carryover_cap": 20, "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
+        "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
     },
     {
         "_id": USTAZ_YEAR, "kind": "subscription", "title": "Ұстаз · оқу жылы", "price": 29900,
         "period": "school_year", "audience": AUDIENCE_TEACHER,
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
-        "carryover_cap": 20, "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
+        "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
     },
     {"_id": VIDEOS_10, "kind": "addon", "title": "+10 видео", "price": 990, "videos": 10,
@@ -86,12 +89,12 @@ DEFAULT_PLANS: List[Dict[str, Any]] = [
     # A student's own plan: videos of their own questions, and written answers
     # without the free day's count (only STUDENT_PAID_ANSWERS_PER_DAY, fair
     # use). Nothing a teacher makes - those stay at 0, and their screens are
-    # the teacher's anyway. Nothing carries: a month's videos are that month's.
+    # the teacher's anyway. Nothing carries.
     {
         "_id": OQUSHY_MONTH, "kind": "subscription", "title": "Оқушы · ай", "price": 1990,
         "period": "month", "audience": AUDIENCE_STUDENT,
         "limits": {"videos": 8, "assessments": 0, "quiz_drafts": 0, "lesson_plans": 0},
-        "carryover_cap": 0, "carryover_caps": {},
+        "carryover_caps": {},
         "max_effort": "medium", "watermark": False, "docx_signature": False,
     },
 ]
@@ -203,9 +206,9 @@ async def list_plans() -> List[Dict[str, Any]]:
 
 
 def carry_cap(plan: Dict[str, Any], resource: str) -> int:
-    """How much of `resource` a finished month may pass on to the next."""
-    if resource == "videos":
-        return int(plan.get("carryover_cap", (plan.get("limits") or {}).get("videos")) or 0)
+    """How much of `resource` a finished month may pass on to the next. Videos: none."""
+    if resource not in CARRY_RESOURCES:
+        return 0
     return int((plan.get("carryover_caps") or {}).get(resource) or 0)
 
 
@@ -307,10 +310,11 @@ def _period_bounds(anchor: datetime, now: datetime) -> tuple:
 async def _roll_period(user: Dict[str, Any], plan: Dict[str, Any], now: datetime) -> Dict[str, Any]:
     """Make sure `period` is the current month of the subscription.
 
-    The carry-over is worked out here, when a period ends: the videos and
-    БЖБ/ТЖБ the finished period left unused, each up to the plan's cap for
-    it. Months nobody touched still leave the previous month's allowance
-    unused, so a returning teacher gets the cap too.
+    The carry-over is worked out here, when a period ends: the БЖБ/ТЖБ the
+    finished period left unused, up to the plan's cap for them. Months nobody
+    touched still leave the previous month's allowance unused, so a returning
+    teacher gets the cap too. Videos never carry: the new month starts with
+    exactly the plan's videos.
     """
     sub = user["subscription"]
     anchor = _aware(sub["anchor"])
@@ -329,8 +333,7 @@ async def _roll_period(user: Dict[str, Any], plan: Dict[str, Any], now: datetime
             limits = plan.get("limits") or {}
             carried = {r: min(carry_cap(plan, r), limits[r])
                        for r in CARRY_RESOURCES if limits.get(r) is not None}
-    carry = carried.pop("videos", 0)
-    new = {"key": key, "start": start, "end": end, "used": {}, "carryover": carry,
+    new = {"key": key, "start": start, "end": end, "used": {}, "carryover": 0,
            "carried": {r: n for r, n in carried.items() if n}}
     result = await db.db.users.update_one(
         {"_id": user["_id"], "period.key": period.get("key")}, {"$set": {"period": new}})
@@ -629,7 +632,8 @@ async def pause(user: Dict[str, Any], now: Optional[datetime] = None) -> Dict[st
         raise PlanRefusal("pause_summer_only", "")
     period = user.get("period") or {}
     carried = _unused_carry(plan, period)
-    carry = carried.pop("videos", 0)
+    # Videos do not carry, over a summer least of all.
+    carry = 0
     remaining = int((_aware(sub["expires_at"]) - now).total_seconds())
     await db.db.users.update_one({"_id": user["_id"]}, {"$set": {
         "subscription.status": "paused", "subscription.paused_at": now,

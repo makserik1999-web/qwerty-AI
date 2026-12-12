@@ -267,7 +267,6 @@ function PlanEditor({ plan, onSaved }: { plan: AdminPlan; onSaved: () => void })
       Object.keys(RESOURCE_LABEL).map((k) => [k, plan.limits?.[k] == null ? '' : String(plan.limits[k])]),
     ),
   )
-  const [carry, setCarry] = useState(String(plan.carryover_cap ?? ''))
   const [carryPapers, setCarryPapers] = useState(String(plan.carryover_caps?.assessments ?? ''))
   const [fairQuizzes, setFairQuizzes] = useState(String(plan.fair_use?.quiz_drafts ?? ''))
   const [effort, setEffort] = useState(plan.max_effort ?? 'high')
@@ -286,7 +285,6 @@ function PlanEditor({ plan, onSaved }: { plan: AdminPlan; onSaved: () => void })
       )
       changes.max_effort = effort
     }
-    if (plan.kind === 'subscription' && carry.trim() !== '') changes.carryover_cap = Number(carry)
     if (plan.kind === 'subscription') {
       // Empty takes it away: no carry-over of papers, no ceiling on quizzes.
       changes.carryover_caps = { assessments: carryPapers.trim() === '' ? null : Number(carryPapers) }
@@ -364,12 +362,7 @@ function PlanEditor({ plan, onSaved }: { plan: AdminPlan; onSaved: () => void })
                 ]}
               />
             </label>
-            {plan.kind === 'subscription' ? (
-              <label className="field">
-                <span className="field__label">Потолок переноса видео</span>
-                <Input type="number" min={0} value={carry} onChange={(e) => setCarry(e.target.value)} />
-              </label>
-            ) : null}
+            {/* Videos no longer carry into the next month, so there is no cap to set. */}
             {plan.kind === 'subscription' ? (
               <label className="field">
                 <span className="field__label">Потолок переноса БЖБ/ТЖБ</span>

@@ -205,8 +205,7 @@ export interface AdminPlan {
   price: number
   period?: 'month' | 'school_year'
   limits?: Record<string, number | null>
-  carryover_cap?: number
-  /** Carry-over caps for everything but videos; null takes one away. */
+  /** Carry-over caps - БЖБ/ТЖБ only, videos do not carry; null takes one away. */
   carryover_caps?: Record<string, number | null>
   /** Fair-use ceilings on unlimited resources; null takes one away. */
   fair_use?: Record<string, number | null>
