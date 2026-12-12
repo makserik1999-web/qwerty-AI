@@ -216,7 +216,7 @@ async def recover_after_restart() -> int:
     lives in its memory: neither survives a restart, so a job still open at
     start-up will never finish. Saying so beats a spinner that never stops.
     """
-    from app.services import plans, quota, student_quota
+    from app.services import free_budget, plans, quota, student_quota
 
     count = 0
     try:
@@ -227,6 +227,7 @@ async def recover_after_restart() -> int:
                 await quota.refund(ref)
                 # A student's written answer travels as a video request too.
                 await student_quota.release(ref)
+                await free_budget.release(ref)
             count += 1
         if count:
             await db.db.generation_jobs.update_many(

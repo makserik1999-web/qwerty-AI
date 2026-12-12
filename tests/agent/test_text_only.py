@@ -46,3 +46,31 @@ def test_the_agent_declares_it(agent_import_path, monkeypatch):
     monkeypatch.setattr(client, "AGENT_SECRET", "s")
     assert asyncio.run(client._authenticate(_Socket()))
     assert "text_only" in sent[0]["features"]
+
+
+def test_a_written_answer_skips_the_render_queue(agent_import_path, monkeypatch):
+    """Answered beside the render, delivered on the live connection, and the
+    render's progress and spoken-character count left alone."""
+    import agent_ws_client as client
+    from anyq import narration, progress
+
+    sent = []
+
+    class _Socket:
+        async def send(self, raw):
+            sent.append(json.loads(raw))
+
+    async def fake_process(data):
+        return {"request_id": data["request_id"], "status": "complete", "text": "жауап", "video_path": ""}
+
+    monkeypatch.setattr(client, "process_request", fake_process)
+    monkeypatch.setattr(client, "_current_ws", _Socket())
+    progress.begin("a-render")
+    narration._spent_chars = 120
+
+    asyncio.run(client._answer_in_writing({"request_id": "w1", "text": "сұрақ", "text_only": True}))
+
+    assert sent[0]["request_id"] == "w1" and sent[0]["text"] == "жауап"
+    assert progress.current() == "a-render"
+    assert narration.take_spent() == 120
+    progress.done()

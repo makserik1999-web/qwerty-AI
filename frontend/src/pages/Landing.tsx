@@ -1,73 +1,33 @@
+import { useState } from 'react'
 import { AnimationPlayer, ScenePreview } from '../components/anim/AnimationPlayer'
 import { SCENE_TITLES } from '../components/anim/scenes'
-import { CompareSlider } from '../components/CompareSlider'
+import { Features, type Audience } from '../components/landing/Features'
+import { GuestDemo } from '../components/landing/GuestDemo'
+import { Pricing, usePublicPlans } from '../components/landing/Pricing'
 import { Footer } from '../components/layout/Footer'
 import { PublicHeader } from '../components/layout/PublicHeader'
-import { AnchorButton, Avatar, Badge, Card, Icon, LinkButton } from '../components/ui'
-import { useInView } from '../lib/hooks'
+import { AnchorButton, Avatar, Badge, Card, Icon, LinkButton, SegmentedControl } from '../components/ui'
 import { useI18n } from '../lib/i18n'
 import { CONTACT, LANDING_EXAMPLES, TEAM } from '../lib/mockData'
 import type { StringKey } from '../lib/strings'
-import { cx } from '../lib/utils'
 
-const STEPS: Array<{
-  key: string
-  titleKey: StringKey
-  bodyKey: StringKey
-  icon: 'lightbulb' | 'book' | 'sparkle'
-}> = [
-  {
-    key: 'ask',
-    titleKey: 'landing.how.step1.title',
-    bodyKey: 'landing.how.step1.body',
-    icon: 'lightbulb',
-  },
-  {
-    key: 'explain',
-    titleKey: 'landing.how.step2.title',
-    bodyKey: 'landing.how.step2.body',
-    icon: 'book',
-  },
-  {
-    key: 'animate',
-    titleKey: 'landing.how.step3.title',
-    bodyKey: 'landing.how.step3.body',
-    icon: 'sparkle',
-  },
-]
-
-function HowStep({
-  index,
-  titleKey,
-  bodyKey,
-  icon,
-}: {
-  index: number
-  titleKey: StringKey
-  bodyKey: StringKey
-  icon: 'lightbulb' | 'book' | 'sparkle'
-}) {
-  const { t } = useI18n()
-  const { ref, inView } = useInView<HTMLLIElement>()
-
-  return (
-    <li
-      ref={ref}
-      className={cx('how__step', inView && 'is-visible')}
-      style={{ transitionDelay: `${index * 120}ms` }}
-    >
-      <span className="how__marker" aria-hidden="true">
-        <Icon name={icon} size={22} />
-      </span>
-      <span className="how__index caption">{index + 1}</span>
-      <h3 className="how__title">{t(titleKey)}</h3>
-      <p className="text-secondary text-sm">{t(bodyKey)}</p>
-    </li>
-  )
-}
-
+/**
+ * The page for somebody deciding whether to sign up.
+ *
+ * In the order that question is answered: what it is (the hero), what an
+ * answer is like (asking one, no account needed), what it all does, what it
+ * costs. The features and the prices are for one reader at a time - teacher
+ * or student, one switch for both - so neither reads the other's plans.
+ */
 export function Landing() {
   const { t, lang } = useI18n()
+  const [audience, setAudience] = useState<Audience>('teacher')
+  const plans = usePublicPlans()
+  const studentPlan = plans.offers.find((o) => o._id === 'oqushy_month')
+  const audiences = [
+    { value: 'teacher' as const, label: t('landing.audience.teacher') },
+    { value: 'student' as const, label: t('landing.audience.student') },
+  ]
 
   return (
     <div className="landing">
@@ -92,7 +52,7 @@ export function Landing() {
                 >
                   {t('landing.hero.cta')}
                 </LinkButton>
-                <AnchorButton href="#examples" variant="secondary" size="lg">
+                <AnchorButton href="#try" variant="secondary" size="lg">
                   {t('landing.hero.secondary')}
                 </AnchorButton>
               </div>
@@ -110,39 +70,35 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Compare slider -------------------------------------------------- */}
-        <section className="section section--surface" id="compare">
-          <div className="container stack stack-lg">
-            <header className="section__head">
-              <h2>{t('landing.compare.title')}</h2>
-              <p className="text-secondary measure">{t('landing.compare.subtitle')}</p>
-            </header>
-            <CompareSlider
-              scene="pythagoras"
-              sceneTitle={SCENE_TITLES.pythagoras}
-              textTitle={t('landing.compare.textTitle')}
-              textBody={t('landing.compare.textBody')}
-            />
+        {/* Try it, no account ---------------------------------------------- */}
+        <section className="section section--surface" id="try">
+          <div className="container">
+            <GuestDemo />
           </div>
         </section>
 
-        {/* How it works ---------------------------------------------------- */}
-        <section className="section" id="how">
+        {/* What it does ------------------------------------------------------ */}
+        <section className="section" id="features">
           <div className="container stack stack-lg">
-            <header className="section__head">
-              <h2>{t('landing.how.title')}</h2>
+            <header className="section__head section__head--split">
+              <div className="stack stack-sm">
+                <h2>{t('landing.features.title')}</h2>
+                <p className="text-secondary measure">{t('landing.features.subtitle')}</p>
+              </div>
+              <SegmentedControl
+                label={t('landing.audience.label')}
+                value={audience}
+                options={audiences}
+                onChange={setAudience}
+              />
             </header>
-            <ol className="how">
-              {STEPS.map((step, index) => (
-                <HowStep
-                  key={step.key}
-                  index={index}
-                  titleKey={step.titleKey}
-                  bodyKey={step.bodyKey}
-                  icon={step.icon}
-                />
-              ))}
-            </ol>
+            <Features
+              audience={audience}
+              counts={{
+                answers: plans.free.student_answers_per_day,
+                videos: studentPlan?.limits?.videos ?? 0,
+              }}
+            />
           </div>
         </section>
 
@@ -175,8 +131,27 @@ export function Landing() {
           </div>
         </section>
 
+        {/* Prices -------------------------------------------------------- */}
+        <section className="section" id="pricing">
+          <div className="container stack stack-lg">
+            <header className="section__head section__head--split">
+              <div className="stack stack-sm">
+                <h2>{t('landing.pricing.title')}</h2>
+                <p className="text-secondary measure">{t('landing.pricing.subtitle')}</p>
+              </div>
+              <SegmentedControl
+                label={t('landing.audience.label')}
+                value={audience}
+                options={audiences}
+                onChange={setAudience}
+              />
+            </header>
+            <Pricing audience={audience} plans={plans} />
+          </div>
+        </section>
+
         {/* Why Kazakh ------------------------------------------------------ */}
-        <section className="section" id="why">
+        <section className="section section--surface" id="why">
           <div className="container why">
             <div className="stack stack-md">
               <h2>{t('landing.why.title')}</h2>
@@ -199,7 +174,7 @@ export function Landing() {
         </section>
 
         {/* Team ------------------------------------------------------------ */}
-        <section className="section section--surface" id="team">
+        <section className="section" id="team">
           <div className="container stack stack-lg">
             <header className="section__head">
               <h2>{t('landing.team.title')}</h2>

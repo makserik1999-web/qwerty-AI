@@ -100,11 +100,14 @@ async def create(user: Dict[str, Any], plan_id: str) -> Dict[str, Any]:
     """An order for one plan, at today's price - or the open one already there."""
     if not enabled():
         raise PaymentRefusal("payments_off", 503)
-    if user.get("role") != "teacher":
-        raise PaymentRefusal("teacher_only", 403)
     plan = await plans.get_plan(plan_id)
     if not plan or plan.get("kind") not in ("subscription", "addon"):
         raise PaymentRefusal("unknown_plan")
+    # A teacher buys a teacher's plan, a student «Оқушы»: each is what the
+    # other's screens are built for. The code says which side was refused.
+    role = user.get("role") or config.USER_ROLE_DEFAULT
+    if plans.audience_of(plan) != role:
+        raise PaymentRefusal("teacher_only" if role != "teacher" else "student_only", 403)
     if plan.get("kind") == "addon":
         ent = await plans.resolve(user, activate=False)
         if ent.kind != plans.ON_USTAZ:

@@ -32,6 +32,8 @@ const STUDENT_TABS: TabDef[] = [
   { to: '/app/library', labelKey: 'nav.library', icon: 'book' },
   // Leaves the shell: joining a quiz is the phone screen, full-bleed.
   { to: '/join', labelKey: 'nav.joinQuiz', icon: 'listCheck' },
+  // «Оқушы»: a student's own plan, paid the same way a teacher's is.
+  { to: '/app/billing', labelKey: 'nav.billing', icon: 'wallet' },
   { to: '/app/settings', labelKey: 'nav.settings', icon: 'settings' },
 ]
 

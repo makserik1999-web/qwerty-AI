@@ -28,9 +28,19 @@ from app.db import db
 from app.repositories.chats import create_chat, delete_chat_by_id
 from app.repositories.messages import save_message
 from app.security.origins import _is_allowed_origin
+from app.security.ratelimit import _client_ip
 from app.security.sessions import _user_from_token
 from app.security.verified import EMAIL_UNVERIFIED, may_generate
-from app.services import cache_service, jobs, plans, quota, student_quota, topic_cache, usage_log
+from app.services import (
+    cache_service,
+    free_budget,
+    jobs,
+    plans,
+    quota,
+    student_quota,
+    topic_cache,
+    usage_log,
+)
 from app.validators import (
     _validate_chat_id,
     _validate_prompt,
@@ -258,7 +268,16 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
         # other access decision, never from the frame. Without written answers
         # (switched off, or an agent too old to skip the video) the student is
         # refused as before, with a code the interface translates.
-        text_only = ((account or {}).get("role") or USER_ROLE_DEFAULT) != "teacher"
+        is_teacher = ((account or {}).get("role") or USER_ROLE_DEFAULT) == "teacher"
+        # A student on «Оқушы» who asked for the animation, with videos left
+        # this month, gets one made like a teacher's, off their own plan.
+        # Asked for, not assumed: eight videos a month would go on the first
+        # eight questions otherwise, and most questions read fine in writing.
+        student_paid = (not is_teacher and entitlement is not None and entitlement.kind == plans.ON_USTAZ
+                        and plans.audience_of(entitlement.plan) == plans.AUDIENCE_STUDENT)
+        student_video = (student_paid and payload.get("want_video") is True
+                         and (entitlement.available("videos") or 0) > 0)
+        text_only = not is_teacher and not student_video
         if text_only and not (student_quota.enabled() and "text_only" in agent_manager.agent_features):
             await websocket.send_json({
                 "type": "error",
@@ -334,6 +353,25 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
                     },
                 })
                 return
+            # Free answers also count against the free tier as a whole - per
+            # address and for everybody - so accounts made by the hundred do
+            # not each bring a fresh day. A paying student is not counted here.
+            if not student_paid:
+                try:
+                    await free_budget.take(free_budget.FREE, _client_ip(websocket), request_id)
+                except free_budget.FreeLimitReached as busy:
+                    await student_quota.release(request_id)
+                    await websocket.send_json({
+                        "type": "error",
+                        "data": {
+                            "message": "Free answers are used up for now. "
+                                       "Answers already in the library still work.",
+                            "chat_id": chat_id,
+                            "code": "free_busy",
+                            "next_at": busy.next_at.isoformat() if busy.next_at else None,
+                        },
+                    })
+                    return
         try:
             if not text_only:
                 entitlement = await plans.reserve(entitlement.user if entitlement else account,
@@ -410,6 +448,7 @@ async def _handle_ui_frame(websocket: WebSocket, user_id: str, data: dict) -> No
             await quota.refund(request_id)
             await plans.release(request_id)
             await student_quota.release(request_id)
+            await free_budget.release(request_id)
             await jobs.finish(request_id, ok=False, error_type="delivery")
             # A request the agent never confirmed is not a failure the person
             # has to understand - it is one they can simply retry, and saying

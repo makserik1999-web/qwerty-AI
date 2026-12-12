@@ -159,6 +159,13 @@ services:
       - EXPORT_TTL_HOURS=${EXPORT_TTL_HOURS:-24}
       # A student's written answers in any 24 hours; 0 = the library only.
       - STUDENT_ANSWERS_PER_DAY=${STUDENT_ANSWERS_PER_DAY:-15}
+      - STUDENT_PAID_ANSWERS_PER_DAY=${STUDENT_PAID_ANSWERS_PER_DAY:-100}
+      # What the free tier may cost across accounts, per address and in all
+      # (24 h); and the landing page's questions without an account.
+      - FREE_PER_IP_PER_DAY=${FREE_PER_IP_PER_DAY:-150}
+      - FREE_PER_DAY=${FREE_PER_DAY:-3000}
+      - GUEST_PER_IP_PER_DAY=${GUEST_PER_IP_PER_DAY:-2}
+      - GUEST_PER_DAY=${GUEST_PER_DAY:-300}
     depends_on:
       mongo:
         condition: service_healthy

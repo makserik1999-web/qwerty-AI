@@ -16,6 +16,7 @@ from app.api import (
     auth,
     chats,
     classes,
+    demo,
     email_auth,
     exports,
     games,
@@ -58,6 +59,7 @@ app.include_router(email_auth.router)
 app.include_router(google_auth.router)
 app.include_router(phone.router)
 app.include_router(plan.router)
+app.include_router(demo.router)
 app.include_router(payments.router)
 app.include_router(referrals.router)
 app.include_router(referrals.admin_router)

@@ -15,7 +15,16 @@ from app.config import (
     CACHE_ENABLED,
 )
 from app.repositories.messages import save_message
-from app.services import cache_service, jobs, plans, quota, student_quota, topic_cache, usage_log
+from app.services import (
+    cache_service,
+    free_budget,
+    jobs,
+    plans,
+    quota,
+    student_quota,
+    topic_cache,
+    usage_log,
+)
 from app.ws.manager import _notify_pending_failures, agent_manager, ui_manager
 
 router = APIRouter()
@@ -180,6 +189,17 @@ async def websocket_agent_endpoint(websocket: WebSocket):
                 print(f"Unknown request_id: {request_id}")
                 continue
 
+            # A visitor's question from the landing page: no account, no chat,
+            # nothing to save or cache. The request handler is waiting on the
+            # future; a failed answer gives the visitor's question back.
+            if request_info.get("guest"):
+                future = request_info.get("future")
+                if pop_request and future is not None and not future.done():
+                    future.set_result({"status": status, "text": response_text})
+                if status == "error":
+                    await free_budget.release(request_id)
+                continue
+
             user_id = request_info["user_id"]
             chat_id = request_info["chat_id"]
 
@@ -192,6 +212,7 @@ async def websocket_agent_endpoint(websocket: WebSocket):
                     print(f"quota refund failed: {type(e).__name__}: {e}")
                 await plans.release(request_id)
                 await student_quota.release(request_id)
+                await free_budget.release(request_id)
                 await usage_log.log(user_id, "explanation", ok=False)
                 await jobs.finish(request_id, ok=False,
                                   error_type=str(data.get("error_type") or "agent_error"),

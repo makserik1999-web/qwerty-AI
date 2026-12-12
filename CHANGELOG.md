@@ -5,6 +5,39 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### The landing page: features, prices, a question without an account
+
+**Added**
+
+- The landing page is rebuilt around the visitor's questions: what it is,
+  what an answer is like, what it does, what it costs. A teacher/student
+  switch shows one reader's features and prices at a time.
+- "Ask without signing up": a visitor gets the written explanation (no
+  video), `GUEST_PER_IP_PER_DAY` (2) a day per address and `GUEST_PER_DAY`
+  (300) for all visitors. An answer the library has is handed out first.
+  `GET /api/demo`, `POST /api/demo/explain`.
+- The prices, public: `GET /api/plans/public`, read from the same `plans`
+  collection the plan page uses - a price changed in the admin panel is the
+  price a visitor sees.
+- «Оқушы», a student's plan: 1 990 ₸ a month, 8 videos of their own
+  questions (asked for per question, with a box on Explain) and written
+  answers without the daily count (fair use `STUDENT_PAID_ANSWERS_PER_DAY`).
+  Bought with Kaspi like a teacher's plan; each role is offered and may buy
+  only its own plans. A student's payment earns no referral month.
+- The free tier across accounts (`free_budget`): free students' written
+  answers, free teachers' games and visitors' questions count per hashed
+  address (`FREE_PER_IP_PER_DAY`, 150) and for the whole service
+  (`FREE_PER_DAY`, 3000) over 24 hours - accounts made by the hundred bring
+  no hundred days. Generous per address: a school room is one address.
+
+**Changed**
+
+- The agent answers written questions beside the render queue, four at a
+  time: a student's or visitor's answer no longer waits behind somebody
+  else's videos.
+- The comparison slider and the three steps left the landing page; asking a
+  question shows the same thing better.
+
 ### Students get written answers
 
 **Added**

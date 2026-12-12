@@ -108,6 +108,10 @@ export function Billing() {
   }
 
   const date = (iso: string | null) => (iso ? formatDate(iso, lang) : '')
+  // A student's plan counts only videos: the rest of a teacher's resources are
+  // documents a student's account never makes.
+  const isStudent = user?.role !== 'teacher'
+  const shownResources = isStudent ? RESOURCES.filter((r) => r === 'videos') : RESOURCES
   const yearOffer = offers.find((o) => o.period === 'school_year')
   const subscriptions = offers.filter((o) => o.kind === 'subscription')
   const addons = offers.filter((o) => o.kind === 'addon')
@@ -160,7 +164,7 @@ export function Billing() {
 
           {plan.kind === 'free' ? (
             <>
-              <p className="text-sm text-secondary">{t('plan.free.body')}</p>
+              <p className="text-sm text-secondary">{isStudent ? t('plan.free.studentBody') : t('plan.free.body')}</p>
               {plan.trial_used_up ? (
                 <Alert tone="info">{t('plan.trial.usedUp')}</Alert>
               ) : plan.trial_unavailable === 'phone_used' ? (
@@ -181,7 +185,7 @@ export function Billing() {
             </>
           ) : (
             <ul className="plan-meters">
-              {RESOURCES.map((resource) => {
+              {shownResources.map((resource) => {
                 const left = plan.available[resource]
                 const limit = plan.limits[resource]
                 const total =
@@ -262,7 +266,7 @@ export function Billing() {
       {/* A free teacher's next step is the phone: confirming it starts the trial. */}
       {plan?.kind === 'free' && plan.trial_unavailable === 'phone_required' ? <PhoneSection /> : null}
 
-      {offers.length && user?.role === 'teacher' ? (
+      {offers.length ? (
         <Card as="section" elevation="raised" className="stack stack-md">
           <h2 className="card__title">{t('plan.offers.title')}</h2>
           <div className="plan-offers" role="radiogroup" aria-label={t('plan.choose')}>
@@ -288,7 +292,9 @@ export function Billing() {
                       : t('plan.offer.month', { price: price(offer.price) })}
                   </span>
                   {offer.period === 'school_year' ? <span className="caption">{t('plan.offer.yearNote')}</span> : null}
-                  {offer.limits ? (
+                  {offer.limits && isStudent ? (
+                    <span className="caption">{t('plan.offer.studentLimits', { videos: offer.limits.videos ?? 0 })}</span>
+                  ) : offer.limits ? (
                     <span className="caption">
                       {t('plan.offer.limits', {
                         videos: offer.limits.videos ?? 0,

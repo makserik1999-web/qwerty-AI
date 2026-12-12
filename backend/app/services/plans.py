@@ -51,6 +51,11 @@ TRIAL = "trial"
 USTAZ_MONTH = "ustaz_month"
 USTAZ_YEAR = "ustaz_year"
 VIDEOS_10 = "videos_10"
+OQUSHY_MONTH = "oqushy_month"
+
+# Who a plan is sold to. A plan with no audience is a teacher's: every plan
+# stored before students could pay was one.
+AUDIENCE_TEACHER, AUDIENCE_STUDENT = "teacher", "student"
 
 FREE, ON_TRIAL, ON_USTAZ = "free", "trial", "ustaz"
 
@@ -58,26 +63,43 @@ WATERMARK_TEXT = "Akron · сынақ"
 
 DEFAULT_PLANS: List[Dict[str, Any]] = [
     {
-        "_id": TRIAL, "kind": "trial", "title": "Сынақ", "price": 0,
+        "_id": TRIAL, "kind": "trial", "title": "Сынақ", "price": 0, "audience": AUDIENCE_TEACHER,
         "limits": {"videos": 2, "assessments": 2, "quiz_drafts": 3, "lesson_plans": 2},
         "max_effort": "medium", "watermark": True, "docx_signature": True,
     },
     {
         "_id": USTAZ_MONTH, "kind": "subscription", "title": "Ұстаз · ай", "price": 4990,
-        "period": "month",
+        "period": "month", "audience": AUDIENCE_TEACHER,
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
         "carryover_cap": 20, "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
     },
     {
         "_id": USTAZ_YEAR, "kind": "subscription", "title": "Ұстаз · оқу жылы", "price": 29900,
-        "period": "school_year",
+        "period": "school_year", "audience": AUDIENCE_TEACHER,
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
         "carryover_cap": 20, "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
     },
-    {"_id": VIDEOS_10, "kind": "addon", "title": "+10 видео", "price": 990, "videos": 10},
+    {"_id": VIDEOS_10, "kind": "addon", "title": "+10 видео", "price": 990, "videos": 10,
+     "audience": AUDIENCE_TEACHER},
+    # A student's own plan: videos of their own questions, and written answers
+    # without the free day's count (only STUDENT_PAID_ANSWERS_PER_DAY, fair
+    # use). Nothing a teacher makes - those stay at 0, and their screens are
+    # the teacher's anyway. Nothing carries: a month's videos are that month's.
+    {
+        "_id": OQUSHY_MONTH, "kind": "subscription", "title": "Оқушы · ай", "price": 1990,
+        "period": "month", "audience": AUDIENCE_STUDENT,
+        "limits": {"videos": 8, "assessments": 0, "quiz_drafts": 0, "lesson_plans": 0},
+        "carryover_cap": 0, "carryover_caps": {},
+        "max_effort": "medium", "watermark": False, "docx_signature": False,
+    },
 ]
+
+
+def audience_of(plan: Optional[Dict[str, Any]]) -> str:
+    """Who the plan is for; a plan that does not say is a teacher's."""
+    return (plan or {}).get("audience") or AUDIENCE_TEACHER
 
 RESERVATION_KEEP = timedelta(days=2)
 

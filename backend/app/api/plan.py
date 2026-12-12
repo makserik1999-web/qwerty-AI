@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Request
 
+from app import config
 from app.config import USER_ROLE_DEFAULT
 from app.errors import HTTPExceptionJson
 from app.security.cookies import _cookie_token
@@ -34,14 +35,41 @@ async def _signed_in(request: Request):
 
 
 def _offer(plan):
-    return {k: plan.get(k) for k in ("_id", "kind", "title", "price", "period", "limits", "videos",
-                                     "carryover_caps", "fair_use")}
+    out = {k: plan.get(k) for k in ("_id", "kind", "title", "price", "period", "limits", "videos",
+                                    "carryover_caps", "fair_use", "max_effort", "watermark")}
+    out["audience"] = plans.audience_of(plan)
+    return out
+
+
+@router.get("/api/plans/public")
+async def public_plans():
+    """The prices, for the landing page: no account needed, nothing personal.
+
+    Read from the same `plans` collection the plan page uses, so a price
+    changed in the admin panel is the price a visitor sees.
+    """
+    offers = [_offer(p) for p in await plans.list_plans() if p and p.get("kind") in ("subscription", "addon")]
+    trial = await plans.get_plan(plans.TRIAL)
+    return {
+        "offers": offers,
+        "trial_limits": (trial or {}).get("limits"),
+        "free": {
+            "student_answers_per_day": max(0, config.STUDENT_ANSWERS_PER_DAY),
+            "student_paid_answers_per_day": max(0, config.STUDENT_PAID_ANSWERS_PER_DAY),
+            "games_per_week": max(0, config.GAMES_FREE_PER_WEEK),
+            "guest_questions": max(0, config.GUEST_PER_IP_PER_DAY),
+        },
+    }
 
 
 @router.get("/api/plan")
 async def my_plan(request: Request):
     user = await _signed_in(request)
-    offers = [_offer(p) for p in await plans.list_plans() if p and p.get("kind") != "trial"]
+    # Each account is offered its own plans: a teacher the Ұстаз ones, a
+    # student «Оқушы». Neither can buy the other's (payments.create checks).
+    role = user.get("role") or USER_ROLE_DEFAULT
+    offers = [_offer(p) for p in await plans.list_plans()
+              if p and p.get("kind") != "trial" and plans.audience_of(p) == role]
     trial = await plans.get_plan(plans.TRIAL)
     reply = {"plan": await plans.summary(user), "offers": offers,
              "trial_limits": (trial or {}).get("limits")}

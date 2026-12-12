@@ -102,6 +102,10 @@ async def on_payment_confirmed(payment: Dict[str, Any]) -> Optional[Dict[str, An
     inviter_id = (invitee or {}).get("referred_by")
     if not invitee or not inviter_id:
         return None
+    # A teacher invites teachers. A student's 1990 ₸ «Оқушы» must not buy the
+    # inviter a 4990 ₸ month - that would be the cheapest Ұстаз there is.
+    if invitee.get("role") != "teacher":
+        return None
     if await db.db.referral_rewards.find_one({"invitee_id": str(invitee["_id"])}):
         return None  # only the first payment counts
     inviter = await db.db.users.find_one({"_id": ObjectId(inviter_id)})

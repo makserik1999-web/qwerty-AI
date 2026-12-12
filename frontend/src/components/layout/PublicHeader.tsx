@@ -12,8 +12,9 @@ export function PublicHeader() {
       <div className="container public-header__inner">
         <Logo />
         <nav className="public-header__nav" aria-label={t('common.menu')}>
-          <a href="#how">{t('landing.nav.how')}</a>
-          <a href="#examples">{t('landing.nav.examples')}</a>
+          <a href="#features">{t('landing.nav.features')}</a>
+          <a href="#try">{t('landing.nav.try')}</a>
+          <a href="#pricing">{t('landing.nav.pricing')}</a>
           <a href="#team">{t('landing.nav.about')}</a>
         </nav>
         <div className="row row--actions">

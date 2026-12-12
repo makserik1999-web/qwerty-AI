@@ -251,6 +251,260 @@
   padding: var(--space-2xl);
 }
 
+/* A student on «Оқушы» asks for the animation per question. */
+.explain__video-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-body-sm);
+  cursor: pointer;
+}
+
+.explain__video-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+/* Landing: try it, features, prices ---------------------------------------- */
+
+/* The sticky header is 68px; a jump to a section should not land under it. */
+.landing section[id] {
+  scroll-margin-top: 84px;
+}
+
+/* A heading with a control beside it (the teacher/student switch). */
+.section__head--split {
+  max-width: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.try {
+  display: grid;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.try__copy {
+  max-width: 46ch;
+}
+
+.try__more {
+  padding-left: var(--space-sm);
+  border-left: 3px solid var(--primary-soft-strong);
+}
+
+.try__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+}
+
+.try__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.try__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.try__thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* A long answer scrolls inside the box rather than pushing the page apart. */
+.try__answer {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-md);
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .try {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-4xl);
+  }
+}
+
+.feature-grid,
+.price-grid {
+  display: grid;
+  gap: var(--grid-gutter);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.feature:hover {
+  border-color: var(--primary-soft-strong);
+  transform: translateY(-2px);
+}
+
+.feature__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+
+.feature__title {
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  font-weight: var(--fw-semibold);
+}
+
+/* On a phone a feature is a row - icon beside the text - so eight of them
+   are a short list rather than eight screens of cards. */
+@media (max-width: 639px) {
+  .feature {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: var(--space-md);
+    row-gap: var(--space-xs);
+    padding: var(--space-md);
+  }
+  .feature__icon {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .feature-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.price-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+.price-card--featured {
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.price-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.price-card__name {
+  font-size: var(--fs-h4);
+  line-height: var(--lh-h4);
+  font-weight: var(--fw-semibold);
+}
+
+.price-card__price {
+  margin: 0;
+}
+
+.price-card__amount {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+
+.price-card__note {
+  min-height: 1.5em;
+}
+
+.price-card__items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 var(--space-md);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+}
+
+.price-card__items li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.price-card__items li > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success, var(--primary));
+}
+
+.price-card__cta {
+  width: 100%;
+  justify-content: center;
+}
+
+.price-foot {
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .price-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .price-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature,
+  .feature:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* Auth ---------------------------------------------------------------------- */
 
 .auth {

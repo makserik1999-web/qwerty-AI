@@ -12,7 +12,8 @@ router = APIRouter()
 
 MESSAGES = {
     "payments_off": "Payment is not set up yet.",
-    "teacher_only": "Plans are for teacher accounts.",
+    "teacher_only": "That plan is for teacher accounts.",
+    "student_only": "That plan is for student accounts.",
     "unknown_plan": "No such plan.",
     "addon_needs_ustaz": "Extra videos are added to a running Ұстаз plan.",
     "too_many_open": "Finish or cancel the orders already open first.",

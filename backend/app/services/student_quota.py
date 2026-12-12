@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional
 
 from app import config
 from app.db import db
+from app.services import plans
 
 WINDOW = timedelta(hours=24)
 FIELD = "student_answers"
@@ -56,9 +57,21 @@ def enabled() -> bool:
     return config.STUDENT_ANSWERS_PER_DAY > 0
 
 
+async def paid(user: Dict[str, Any]) -> bool:
+    """On the «Оқушы» plan: a running subscription to a student's plan. Only looks."""
+    ent = await plans.resolve(user, activate=False)
+    return ent.kind == plans.ON_USTAZ and plans.audience_of(ent.plan) == plans.AUDIENCE_STUDENT
+
+
+async def _limit(user: Dict[str, Any]) -> int:
+    if await paid(user):
+        return max(0, config.STUDENT_PAID_ANSWERS_PER_DAY)
+    return max(0, config.STUDENT_ANSWERS_PER_DAY)
+
+
 async def allowance(user: Dict[str, Any]) -> Dict[str, Any]:
     """What the interface shows a student: how many are left, and when one is back."""
-    limit = max(0, config.STUDENT_ANSWERS_PER_DAY)
+    limit = await _limit(user)
     now = _now()
     fresh = await db.db.users.find_one({"_id": user["_id"]}, {FIELD: 1}) or {}
     asked = _recent(fresh.get(FIELD), now - WINDOW)
@@ -70,12 +83,15 @@ async def allowance(user: Dict[str, Any]) -> Dict[str, Any]:
         "used": len(asked),
         "left": left,
         "nextAt": back.isoformat() if back else None,
+        # On the paid plan the count is a fair-use ceiling, not the offer:
+        # the page says "no daily limit" rather than "100 left".
+        "paid": await paid(user),
     }
 
 
 async def reserve(user: Dict[str, Any], ref: str) -> None:
     """Take one answer for the request `ref`, or raise StudentLimitReached."""
-    limit = config.STUDENT_ANSWERS_PER_DAY
+    limit = await _limit(user)
     now = _now()
     user_id = user["_id"]
     # What has left the window first, so the list's length is the count.

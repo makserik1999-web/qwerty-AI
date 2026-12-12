@@ -355,6 +355,8 @@ export interface StudentAnswers {
   left: number
   /** When one comes back, if none are left. */
   nextAt: string | null
+  /** On «Оқушы»: the count is a fair-use ceiling, the page says "no daily limit". */
+  paid?: boolean
 }
 
 export async function getPlan(): Promise<{
@@ -365,6 +367,36 @@ export async function getPlan(): Promise<{
   student_answers?: StudentAnswers
 }> {
   return request('/plan')
+}
+
+/** Prices and what each plan gives, for the landing page: no account needed. */
+export interface PublicPlans {
+  offers: Array<PlanOffer & { audience: 'teacher' | 'student'; max_effort?: string; watermark?: boolean }>
+  trial_limits: Partial<PerResource<number | null>> | null
+  free: {
+    student_answers_per_day: number
+    student_paid_answers_per_day: number
+    games_per_week: number
+    guest_questions: number
+  }
+}
+
+export async function getPublicPlans(): Promise<PublicPlans> {
+  return request('/plans/public')
+}
+
+/** Whether the landing page may offer a question without an account, and how many are left. */
+export async function getDemo(): Promise<{ enabled: boolean; left: number; limit: number }> {
+  return request('/demo')
+}
+
+/** A visitor's question, answered in writing. Rejects with an ApiError whose
+ *  reason is guest_limit, demo_busy, demo_timeout, demo_failed or demo_unavailable. */
+export async function askDemo(
+  question: string,
+  language = '',
+): Promise<{ text: string; fromLibrary: boolean; left: number }> {
+  return request('/demo/explain', { method: 'POST', body: JSON.stringify({ question, language }) })
 }
 
 export async function pausePlan(): Promise<{ plan: PlanSummary }> {

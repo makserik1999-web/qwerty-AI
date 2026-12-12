@@ -31,10 +31,10 @@ from app.config import (
 from app.errors import HTTPExceptionJson
 from app.models import GameGenerateRequest, GameUpdateRequest
 from app.repositories import games
-from app.security.ratelimit import LoginLimiter
+from app.security.ratelimit import LoginLimiter, _client_ip
 from app.security.roles import require_teacher
 from app.security.verified import require_may_generate
-from app.services import game_content, game_quota, jobs, plans, usage_log
+from app.services import free_budget, game_content, game_quota, jobs, plans, usage_log
 from app.ws.manager import agent_manager
 
 router = APIRouter()
@@ -132,6 +132,18 @@ async def generate(body: GameGenerateRequest, request: Request, response: Respon
         await game_quota.reserve(user, ref)
     except plans.PlanRefusal as exc:
         raise refusal(exc) from None
+    # A teacher with no plan at all - no trial, no Ұстаз - pays nothing and
+    # can be one of many accounts: the game also counts against the free tier
+    # across accounts. The trial is tied to a confirmed phone, Ұстаз to a
+    # payment; neither is counted here.
+    if (await plans.resolve(user, activate=False)).kind == plans.FREE:
+        try:
+            await free_budget.take(free_budget.FREE, _client_ip(request), ref)
+        except free_budget.FreeLimitReached as busy:
+            await game_quota.release(user["_id"], ref)
+            raise HTTPExceptionJson(
+                429, "Free games are used up for now", code="free_busy",
+                next_at=busy.next_at.isoformat() if busy.next_at else None) from None
 
     spec = _spec(body, topic)
     job_id = await jobs.start("game", user_id, ref, spec={
@@ -156,6 +168,7 @@ async def _produce(user: Dict[str, Any], spec: Dict[str, Any], ref: str) -> Dict
             grade=spec["grade"], lang=spec["language"], content=content)
     except BaseException as exc:
         await game_quota.release(user["_id"], ref)
+        await free_budget.release(ref)
         await jobs.failed(ref, exc)
         raise
     await usage_log.log(user_id, "game")

@@ -113,6 +113,11 @@ async def lifespan(app: FastAPI):
     await db.db.users.create_index("referred_by", sparse=True)
     # A student's written answer given back by its request id (student_quota).
     await db.db.users.create_index("student_answers.ref", sparse=True)
+    # The free tier across accounts (free_budget): counted per hashed address
+    # and in all over 24 hours, forgotten after two days.
+    await db.db.free_usage.create_index([("pool", 1), ("ip", 1), ("at", -1)])
+    await db.db.free_usage.create_index("ref")
+    await db.db.free_usage.create_index("at", expireAfterSeconds=2 * 24 * 3600)
     await db.db.referral_rewards.create_index("invitee_id", unique=True)
     await db.db.referral_rewards.create_index([("inviter_id", 1), ("at", -1)])
     # "Something is wrong with this" from teachers.

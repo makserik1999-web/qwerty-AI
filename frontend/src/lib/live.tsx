@@ -107,6 +107,9 @@ export interface AskInput {
   outputLanguage?: 'kk' | 'ru' | 'en'
   /** Absent means landscape, as every video was before the choice. */
   orientation?: Orientation
+  /** A student on «Оқушы» asking for the animation, off their month's videos.
+   *  Otherwise a student's answer is written; a teacher's is always a video. */
+  wantVideo?: boolean
 }
 
 interface LiveValue {
@@ -196,6 +199,7 @@ export function LiveProvider({
           effort: input?.effort ?? 'medium',
           ...(input?.outputLanguage ? { output_language: input.outputLanguage } : {}),
           ...(input?.orientation === 'portrait' ? { orientation: 'portrait' } : {}),
+          ...(input?.wantVideo ? { want_video: true } : {}),
           ...(input?.forceRegenerate ? { force_regenerate: true } : {}),
         })
         return

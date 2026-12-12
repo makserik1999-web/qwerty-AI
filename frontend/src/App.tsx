@@ -257,14 +257,8 @@ export function App() {
               </RequireTeacher>
             }
           />
-          <Route
-            path="billing"
-            element={
-              <RequireTeacher>
-                <Billing />
-              </RequireTeacher>
-            }
-          />
+          {/* Both roles: each is offered its own plans (the server filters them). */}
+          <Route path="billing" element={<Billing />} />
           <Route path="settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<NotFound />} />

@@ -414,6 +414,21 @@ async def _refund_quietly(request_id: str) -> None:
         await student_quota.release(request_id)
     except Exception as e:  # noqa: BLE001 - a refund must never break a sweep
         print(f"student answer release failed for {request_id}: {type(e).__name__}: {e}")
+    try:
+        from app.services import free_budget
+
+        # And the free tier's count across accounts, guests included.
+        await free_budget.release(request_id)
+    except Exception as e:  # noqa: BLE001 - a refund must never break a sweep
+        print(f"free budget release failed for {request_id}: {type(e).__name__}: {e}")
+
+
+def _settle_guest(info: Optional[dict]) -> None:
+    """A visitor's question from the landing page has nobody to message: the
+    request handler is waiting on its future, so the failure goes there."""
+    future = (info or {}).get("future")
+    if future is not None and not future.done():
+        future.set_result({"status": "error", "text": ""})
 
 
 async def _notify_pending_failures(message: str):
@@ -444,6 +459,7 @@ async def _notify_pending_failures(message: str):
             continue
         info["notified"] = True
         await _refund_quietly(request_id)
+        _settle_guest(info)
         if user_id:
             await ui_manager.send_to_user(user_id, {
                 "type": "error",
@@ -465,6 +481,7 @@ async def _sweep_once():
     for rid in stale:
         info = agent_manager.pending_requests.pop(rid, None)
         await _refund_quietly(rid)
+        _settle_guest(info)
         if info and info.get("notified"):
             # Already reported when the agent dropped; this is only the entry
             # being cleared out, and saying so again would be a second failure

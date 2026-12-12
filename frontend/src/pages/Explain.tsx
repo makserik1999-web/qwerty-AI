@@ -64,7 +64,11 @@ export function Explain() {
   const refreshPlan = useCallback(async () => {
     if (user?.role !== 'teacher') {
       try {
-        setAnswers((await getPlan()).student_answers ?? null)
+        const found = await getPlan()
+        setAnswers(found.student_answers ?? null)
+        // A student on «Оқушы» has a month of videos; the hint and the
+        // "with animation" box read it from here.
+        setPlan(found.plan)
       } catch {
         /* the hint is optional; the server still enforces the limit */
       }
@@ -84,6 +88,12 @@ export function Explain() {
   }, [refreshPlan])
 
   const [question, setQuestion] = useState('')
+  // A student on «Оқушы» chooses the animation per question: their month's
+  // videos would otherwise go on the first few questions, most of which read
+  // fine in writing.
+  const [wantVideo, setWantVideo] = useState(false)
+  const studentVideos =
+    user?.role !== 'teacher' && plan?.kind === 'ustaz' ? (plan.available.videos ?? 0) : 0
   const [outputLang, setOutputLang] = useState<LangChoice>('auto')
   const [state, setState] = useState<ViewState>('idle')
   const [current, setCurrent] = useState<Explanation | null>(null)
@@ -159,6 +169,7 @@ export function Explain() {
           orientation,
           forceRegenerate: options.force,
           ...(outputLang === 'auto' ? {} : { outputLanguage: outputLang }),
+          ...(wantVideo && studentVideos > 0 ? { wantVideo: true } : {}),
         })
         const explanation = explanationFromAnswer(answer)
         setCurrent(explanation)
@@ -189,11 +200,11 @@ export function Explain() {
         // A used-up plan saddens the mascot; a broken generator angers it. Not
         // a slow answer (it is still being made) and not a question of rights.
         if (refusal) mascotFailed(code === 'plan_required' ? 'plan' : 'limit')
-        else if (code === 'student_limit') mascotFailed('limit')
+        else if (code === 'student_limit' || code === 'free_busy') mascotFailed('limit')
         else if (error instanceof AgentError && code !== 'teacher_only' && code !== 'email_unverified')
           mascotFailed('broken')
         setRefused(
-          code === 'teacher_only' || code === 'student_limit'
+          code === 'teacher_only' || code === 'student_limit' || code === 'free_busy'
             ? 'role'
             : code === 'email_unverified'
               ? 'email'
@@ -206,6 +217,8 @@ export function Explain() {
             ? t('explain.timedOut')
             : error instanceof AgentError && error.code === 'teacher_only'
               ? t('explain.teacherOnly')
+              : error instanceof AgentError && error.code === 'free_busy'
+                ? t('explain.freeBusy')
               : error instanceof AgentError && error.code === 'student_limit'
                 ? error.nextAt
                   ? t('explain.studentLimitUntil', { time: formatDateTime(error.nextAt, lang) })
@@ -221,7 +234,8 @@ export function Explain() {
         void refreshPlan()
       }
     },
-    [ask, effort, lang, mascotDone, mascotFailed, narration, orientation, outputLang, refreshPlan, t, voice, videoLength],
+    [ask, effort, lang, mascotDone, mascotFailed, narration, orientation, outputLang, refreshPlan, studentVideos, t, voice,
+      videoLength, wantVideo],
   )
 
   function onSubmit(event: React.FormEvent) {
@@ -321,9 +335,11 @@ export function Explain() {
           <p className="page__subtitle">
             {user?.role === 'teacher'
               ? defaultLangLabel
-              : answers
-                ? t('explain.studentNoteLeft', { left: answers.left, limit: answers.limit })
-                : t('explain.studentNote')}
+              : answers?.paid
+                ? t('explain.paidNote')
+                : answers
+                  ? t('explain.studentNoteLeft', { left: answers.left, limit: answers.limit })
+                  : t('explain.studentNote')}
           </p>
         </div>
         <Button icon="plus" onClick={newConversation}>
@@ -448,7 +464,19 @@ export function Explain() {
                     </>
                   ) : null}
                 </div>
-                {plan && plan.kind !== 'free' && plan.available.videos !== null ? (
+                {studentVideos > 0 ? (
+                  <label className="explain__video-choice">
+                    <input
+                      type="checkbox"
+                      checked={wantVideo}
+                      disabled={busy}
+                      onChange={(event) => setWantVideo(event.target.checked)}
+                    />
+                    <span>{t('explain.withVideo')}</span>
+                    <span className="caption">{t('explain.withVideoLeft', { left: studentVideos })}</span>
+                  </label>
+                ) : null}
+                {user?.role === 'teacher' && plan && plan.kind !== 'free' && plan.available.videos !== null ? (
                   <span className="caption explain__plan-hint">
                     {t('plan.left.videos')}: {plan.available.videos}
                   </span>

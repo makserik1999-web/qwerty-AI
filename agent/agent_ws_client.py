@@ -147,7 +147,11 @@ async def process_request(payload: Dict[str, Any]) -> Dict[str, Any]:
     image_data = payload.get("image_data")
 
     telemetry.new_run(request_id, text)
-    narration.take_spent()
+    # A written answer runs beside a render (see _answer_in_writing) and has
+    # nothing spoken; taking the count here would steal the render's.
+    writing = payload.get("text_only") is True
+    if not writing:
+        narration.take_spent()
     tmp_image_paths: list = []
     try:
         if not request_id:
@@ -245,7 +249,7 @@ async def process_request(payload: Dict[str, Any]) -> Dict[str, Any]:
             # The language it was answered in: the library files it there.
             "language": str(result.get("output_language") or ""),
             # What this answer cost Azure, for the 500k-a-month free tier.
-            "tts_chars": narration.take_spent(),
+            "tts_chars": 0 if writing else narration.take_spent(),
         }
     except Exception as e:
         # Honest status: the backend must know the request failed, not be
@@ -260,7 +264,7 @@ async def process_request(payload: Dict[str, Any]) -> Dict[str, Any]:
             # The class name only: the admin panel groups failures by it, and
             # it carries nothing the model or the asker wrote.
             "error_type": type(e).__name__,
-            "tts_chars": narration.take_spent(),
+            "tts_chars": 0 if writing else narration.take_spent(),
         }
     finally:
         for path in tmp_image_paths:
@@ -529,6 +533,48 @@ async def _run_one_generation(data: Dict[str, Any]) -> Dict[str, Any]:
         progress.done()
 
 
+# Written answers at once, beside the render: each is a couple of text calls.
+# Bounded so a burst of them cannot run into the model's own rate limit.
+TEXT_ANSWERS_AT_ONCE = 4
+_text_slots = asyncio.Semaphore(TEXT_ANSWERS_AT_ONCE)
+
+
+async def _answer_in_writing(data: Dict[str, Any]) -> None:
+    """A question to answer in writing only - a student's, or a visitor's on
+    the landing page - off the render queue.
+
+    The queue is one render at a time, minutes each; a written answer behind
+    two of them would keep a student waiting ten minutes for thirty seconds
+    of work, and a visitor's request would be cut off by Cloudflare first.
+    Nothing here renders, so nothing here needs the queue's one-at-a-time:
+    it does not touch `progress`, which belongs to the render.
+    """
+    request_id = data.get("request_id")
+    started = time.monotonic()
+    async with _text_slots:
+        try:
+            resp = await asyncio.wait_for(process_request(data), timeout=REQUEST_DEADLINE_SEC)
+        except asyncio.TimeoutError:
+            resp = {
+                "request_id": request_id,
+                "status": "error",
+                "text": _friendly_failure_text(data.get("text") or ""),
+                "video_path": "",
+                "error": "processing timed out",
+                "error_type": "timeout",
+            }
+    resp["elapsed_sec"] = round(time.monotonic() - started, 1)
+    ws = _current_ws
+    try:
+        if ws is None:
+            raise RuntimeError("no connection")
+        await _send_json(ws, resp)
+    except Exception as send_error:  # noqa: BLE001
+        if len(_undelivered) < _MAX_UNDELIVERED:
+            _undelivered.append(resp)
+        print(f"Could not deliver written answer {request_id}: {type(send_error).__name__}", flush=True)
+
+
 async def _generation_worker(queue: "asyncio.Queue[Dict[str, Any]]") -> None:
     """Render questions one at a time, off the receive loop.
 
@@ -774,7 +820,10 @@ async def agent_client() -> None:
                                 websocket, {"type": "ack", "request_id": request_id}
                             )
 
-                        queue.put_nowait(data)
+                        if data.get("text_only") is True:
+                            asyncio.create_task(_answer_in_writing(data))
+                        else:
+                            queue.put_nowait(data)
                 finally:
                     _current_ws = None
 

@@ -288,6 +288,25 @@ GAMES_KEPT = 300
 # library's ready ones are open to everybody. 0 turns written answers off and
 # a student is back to the library only.
 STUDENT_ANSWERS_PER_DAY = int(os.getenv("STUDENT_ANSWERS_PER_DAY", "15"))
+# On the paid «Оқушы» plan written answers have no daily count, only this
+# fair-use ceiling - far above one student, there so one paid account shared
+# by a whole class is not unlimited for all of them.
+STUDENT_PAID_ANSWERS_PER_DAY = int(os.getenv("STUDENT_PAID_ANSWERS_PER_DAY", "100"))
+
+# What the free tier may cost, whoever asks. Every free account has its own
+# count, but accounts are free to make: these hold across accounts, per
+# address and for the whole service, so a script with a thousand e-mail
+# addresses still spends no more than this. Generous per address on purpose -
+# a school's computer room is one address for thirty students.
+FREE_PER_IP_PER_DAY = int(os.getenv("FREE_PER_IP_PER_DAY", "150"))
+FREE_PER_DAY = int(os.getenv("FREE_PER_DAY", "3000"))
+# A visitor who has not signed up may ask the landing page this many questions
+# a day - a written answer, no video - and all visitors together this many.
+GUEST_PER_IP_PER_DAY = int(os.getenv("GUEST_PER_IP_PER_DAY", "2"))
+GUEST_PER_DAY = int(os.getenv("GUEST_PER_DAY", "300"))
+GUEST_QUESTION_MAX_LEN = 300
+# Under Cloudflare's 100 s; a written answer takes ten to thirty.
+GUEST_TIMEOUT_SEC = float(os.getenv("GUEST_TIMEOUT_SEC", "85"))
 
 
 # ============== Lesson plans (Қысқа мерзімді жоспар) ==============
