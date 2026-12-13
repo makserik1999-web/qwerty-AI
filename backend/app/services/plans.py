@@ -76,9 +76,9 @@ DEFAULT_PLANS: List[Dict[str, Any]] = [
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
         "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
-        # The launch price (services/promo.py): the first 100 teachers pay
+        # The launch price (services/promo.py): the first 32 teachers pay
         # 2 990 ₸ instead of `price`, held for a year from their payment.
-        "promo": {"price": 2990, "slots": 100, "lock_days": 365},
+        "promo": {"price": 2990, "slots": 32, "lock_days": 365},
     },
     {
         "_id": USTAZ_YEAR, "kind": "subscription", "title": "Ұстаз · оқу жылы", "price": 29900,
@@ -177,6 +177,13 @@ def pause_allowed_now(moment: datetime) -> bool:
 # ----------------------------------------------------------------- plans --
 
 
+# Defaults that changed after they reached a database: plan -> setting ->
+# values it used to be seeded with. The launch offer started at 100 places.
+_FORMER_DEFAULTS: Dict[str, Dict[str, List[Any]]] = {
+    USTAZ_MONTH: {"promo": [{"price": 2990, "slots": 100, "lock_days": 365}]},
+}
+
+
 async def seed_plans() -> None:
     """Write the defaults that are missing. Never overwrites an edited plan.
 
@@ -191,6 +198,11 @@ async def seed_plans() -> None:
             await db.db.plans.insert_one(dict(plan))
             continue
         missing = {k: v for k, v in plan.items() if k not in stored}
+        # A setting still at a default this code used to have takes today's;
+        # one somebody changed is theirs and stays.
+        for key, old_values in _FORMER_DEFAULTS.get(plan["_id"], {}).items():
+            if key in stored and stored[key] in old_values and stored[key] != plan.get(key):
+                missing[key] = plan[key]
         if missing:
             await db.db.plans.update_one({"_id": plan["_id"]}, {"$set": missing})
 

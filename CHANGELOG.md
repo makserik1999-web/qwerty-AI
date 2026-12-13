@@ -5,6 +5,13 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### The launch offer has 32 places
+
+**Changed**
+
+- The first 32 teachers get 2 990 ₸, not 100. A database seeded with the
+  old 100 moves to 32 on start; an offer changed by hand is left as it is.
+
 ### The launch price: 2 990 ₸ for the first 100 teachers
 
 **Added**

@@ -1,4 +1,4 @@
-"""The launch price: 2 990 ₸ a month for the first 100 teachers, held a year.
+"""The launch price: 2 990 ₸ a month for the first 32 teachers, held a year.
 
 What matters is that the price on the page is the price of the order, that
 the places are counted for real, and that the offer is gone - from the page
@@ -25,7 +25,7 @@ def kaspi(backend, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _clean(backend):
-    """Every test starts with all 100 places free: none taken, none held."""
+    """Every test starts with all 32 places free: none taken, none held."""
     def wipe():
         run_db(backend.db.db.promo_claims.delete_many({}))
         run_db(backend.db.db.payments.update_many({"promo": True, "status": {"$in": ["awaiting", "submitted"]}},
@@ -89,7 +89,7 @@ class TestThePage:
         month = next(o for o in body["offers"] if o["_id"] == "ustaz_month")
         assert month["price"] == 2990 and month["old_price"] == 4990
         assert body["promo"] == {"plan_id": "ustaz_month", "price": 2990, "old_price": 4990,
-                                 "slots": 100, "left": 100, "lock_days": 365}
+                                 "slots": 32, "left": 32, "lock_days": 365}
 
     def test_only_the_monthly_ustaz_is_on_offer(self, anon_client):
         offers = {o["_id"]: o for o in anon_client.get("/api/plans/public").json()["offers"]}
@@ -102,7 +102,7 @@ class TestOrdering:
         made = order(account())
 
         assert made["amount"] == 2990
-        assert anon_client.get("/api/plans/public").json()["promo"]["left"] == 99
+        assert anon_client.get("/api/plans/public").json()["promo"]["left"] == 31
 
     def test_the_teacher_sees_the_price_they_will_pay(self, account):
         offers = {o["_id"]: o for o in account().get("/api/plan").json()["offers"]}
@@ -175,3 +175,27 @@ class TestTurningItOff:
 
         assert order(account())["amount"] == 4990
         assert anon_client.get("/api/plans/public").json()["promo"] is None
+
+
+class TestTheDatabaseFollows:
+    def test_an_offer_stored_at_the_old_hundred_becomes_thirty_two(self, backend):
+        from app.services import plans
+
+        stored = dict(next(p for p in plans.DEFAULT_PLANS if p["_id"] == "ustaz_month"))
+        stored["promo"] = {"price": 2990, "slots": 100, "lock_days": 365}
+        run_db(backend.db.db.plans.replace_one({"_id": "ustaz_month"}, stored, upsert=True))
+
+        run_db(plans.seed_plans())
+
+        assert run_db(plans.get_plan("ustaz_month"))["promo"]["slots"] == 32
+
+    def test_an_offer_somebody_changed_is_left_alone(self, backend):
+        from app.services import plans
+
+        stored = dict(next(p for p in plans.DEFAULT_PLANS if p["_id"] == "ustaz_month"))
+        stored["promo"] = {"price": 2490, "slots": 50, "lock_days": 365}
+        run_db(backend.db.db.plans.replace_one({"_id": "ustaz_month"}, stored, upsert=True))
+
+        run_db(plans.seed_plans())
+
+        assert run_db(plans.get_plan("ustaz_month"))["promo"] == {"price": 2490, "slots": 50, "lock_days": 365}
