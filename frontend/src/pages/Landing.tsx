@@ -42,13 +42,13 @@ export function Landing() {
                 // The launch price, where nobody can miss it; to the card below.
                 <a className="promo-pill" href="#pricing">
                   <span className="promo-pill__tag">{t('landing.promo.hurry')}</span>
-                  <span>
+                  <span className="promo-pill__text">
                     {t('landing.promo.pill', {
                       price: money(plans.promo.price),
                       slots: plans.promo.slots,
                     })}
+                    <Icon name="arrowRight" size={16} />
                   </span>
-                  <Icon name="arrowRight" size={16} />
                 </a>
               ) : (
                 <p className="eyebrow">{t('app.tagline')}</p>

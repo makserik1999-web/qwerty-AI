@@ -71,19 +71,23 @@
   text-decoration: none;
 }
 
-@media (min-width: 768px) {
+/* The section links from 1024px: on a tablet, with the sign-in and sign-up
+   buttons beside them, the Russian ones ran past the edge. */
+@media (min-width: 1024px) {
   .public-header__nav {
     display: flex;
+  }
+}
+
+@media (max-width: 1023px) {
+  .public-header__inner .row--actions {
+    margin-left: auto;
   }
 }
 
 @media (max-width: 767px) {
   .public-header__inner {
     gap: var(--space-sm);
-  }
-
-  .public-header__inner .row--actions {
-    margin-left: auto;
   }
 }
 
@@ -92,6 +96,14 @@
 @media (max-width: 639px) {
   .public-header__signin,
   .public-header__divider {
+    display: none;
+  }
+}
+
+/* On the narrowest phones the mark alone; "AKRON" beside it pushed the
+   sign-up button off a 320px screen. The link keeps its name for readers. */
+@media (max-width: 379px) {
+  .public-header .logo__word {
     display: none;
   }
 }

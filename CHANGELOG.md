@@ -5,6 +5,20 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### The landing page fits a phone
+
+**Fixed**
+
+- The launch-offer line above the headline wrapped into two lines inside a
+  pill, and the pill's round ends cut into the text. Where the column is
+  too narrow for one line it is now a rounded box, tag above the text.
+- Nothing on the page is wider than the screen from 320px up, in all three
+  languages: the header shows the mark alone below 380px and the section
+  links from 1024px (the Russian ones ran past the edge on a tablet), the
+  hero buttons go full width on a phone, the headline is a size smaller
+  below 400px, and the price cards let the struck price, the button text
+  and three cards on a tablet wrap instead of pushing the page wider.
+
 ### The launch offer has 32 places
 
 **Changed**
