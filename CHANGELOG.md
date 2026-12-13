@@ -5,6 +5,22 @@ All notable changes to Anyq are recorded here. The format follows
 
 ## [Unreleased]
 
+### The launch price: 2 990 ₸ for the first 100 teachers
+
+**Added**
+
+- «Ұстаз · ай» has a launch price (`promo` on the plan): 2 990 ₸ a month
+  instead of 4 990 ₸ for the first 100 teachers, held for a year from their
+  confirmed payment - every extension in that year is at 2 990 ₸.
+- The price is real, not a label: an order is made at it, a place is held
+  by an open order and taken by a confirmed one (`promo_claims`), and once
+  the hundred are gone new orders are at 4 990 ₸ again and the offer leaves
+  the page by itself.
+- The landing page shows it loudly: a "Үлгеріп қалыңыз!" ribbon on the card,
+  4 990 ₸ struck through beside 2 990 ₸, the places left, and a line above
+  the headline. The plan page shows the same, and a teacher who holds the
+  price sees until when.
+
 ### Videos no longer carry into the next month
 
 **Changed**

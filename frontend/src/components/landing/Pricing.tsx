@@ -20,6 +20,8 @@ export const FALLBACK_PLANS: PublicPlans = {
   ],
   trial_limits: { videos: 2, assessments: 2, quiz_drafts: 3, lesson_plans: 2 },
   free: { student_answers_per_day: 15, student_paid_answers_per_day: 100, games_per_week: 2, guest_questions: 2 },
+  // Never assumed: a launch offer is shown only when the server says it is on.
+  promo: null,
 }
 
 export function usePublicPlans(): PublicPlans {
@@ -30,7 +32,7 @@ export function usePublicPlans(): PublicPlans {
   return plans
 }
 
-function money(price: number): string {
+export function money(price: number): string {
   // Thin, unbreakable thousands - "4 990 ₸", never "4 990\n₸".
   return `${price.toLocaleString('ru-RU')} ₸`
 }
@@ -43,21 +45,43 @@ interface Card {
   note: string
   items: string[]
   featured?: boolean
+  /** The plain price, struck through, while the launch price applies. */
+  oldPrice?: string
+  /** The launch offer's two lines: who gets it, and how many places are left. */
+  promo?: { first: string; left: string }
 }
 
 function PlanCard({ card }: { card: Card }) {
   const { t } = useI18n()
   return (
-    <li className={cx('price-card', card.featured && 'price-card--featured')}>
+    <li className={cx('price-card', card.featured && 'price-card--featured', card.promo && 'price-card--promo')}>
+      {card.promo ? (
+        <span className="price-card__ribbon">
+          <Icon name="clock" size={16} />
+          {t('landing.promo.hurry')}
+        </span>
+      ) : null}
       <div className="price-card__head">
         <h3 className="price-card__name">{card.name}</h3>
-        {card.featured ? <Badge tone="accent">{t('landing.price.popular')}</Badge> : null}
+        {card.featured && !card.promo ? <Badge tone="accent">{t('landing.price.popular')}</Badge> : null}
       </div>
       <p className="price-card__price">
-        <span className="price-card__amount">{card.price}</span>
+        {card.oldPrice ? (
+          <s className="price-card__old" aria-label={t('landing.promo.was', { price: card.oldPrice })}>
+            {card.oldPrice}
+          </s>
+        ) : null}
+        <span className={cx('price-card__amount', card.oldPrice && 'price-card__amount--promo')}>{card.price}</span>
         {card.per ? <span className="text-secondary"> {card.per}</span> : null}
       </p>
-      <p className="caption price-card__note">{card.note}</p>
+      {card.promo ? (
+        <p className="price-card__promo">
+          <strong>{card.promo.first}</strong>
+          <span>{card.promo.left}</span>
+        </p>
+      ) : (
+        <p className="caption price-card__note">{card.note}</p>
+      )}
       <ul className="price-card__items">
         {card.items.map((item) => (
           <li key={item}>
@@ -87,6 +111,8 @@ export function Pricing({ audience, plans }: { audience: Audience; plans: Public
   const student = offer('oqushy_month')
   const trial = plans.trial_limits ?? {}
   const free = plans.free
+  // The launch offer on the monthly Ұстаз, while the server says it is on.
+  const launch = plans.promo && plans.promo.plan_id === 'ustaz_month' ? plans.promo : null
   const perMonth = t('landing.price.perMonth')
   const count = (n: number | null | undefined) => (n === null || n === undefined ? null : n)
 
@@ -123,6 +149,15 @@ export function Pricing({ audience, plans }: { audience: Audience; plans: Public
           per: perMonth,
           note: year ? t('landing.price.ustaz.year', { price: money(year.price) }) : '',
           featured: true,
+          ...(launch && month.old_price
+            ? {
+                oldPrice: money(month.old_price),
+                promo: {
+                  first: t('landing.promo.first', { slots: launch.slots }),
+                  left: t('landing.promo.left', { left: launch.left }),
+                },
+              }
+            : {}),
           items: [
             t('landing.price.item.videosMonth', { count: month.limits?.videos ?? 0 }),
             t('landing.price.item.assessmentsMonth', { count: month.limits?.assessments ?? 0 }),

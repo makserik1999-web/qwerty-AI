@@ -483,6 +483,132 @@
   justify-content: center;
 }
 
+/* The launch price: a ribbon over the card, the old price struck through
+   and the new one in red, and the two promo lines in a tinted box - loud
+   on purpose, it is the one thing on the page meant to hurry somebody. */
+.price-card--promo {
+  position: relative;
+  border-color: var(--error);
+  box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--error) 45%, transparent);
+}
+
+.price-card__ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--error), var(--warning));
+  color: #fff;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: promo-pulse 2.4s ease-in-out infinite;
+}
+
+.price-card__old {
+  margin-right: var(--space-sm);
+  color: var(--text-secondary);
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
+  text-decoration-color: var(--error);
+  text-decoration-thickness: 2px;
+}
+
+.price-card__amount--promo {
+  color: var(--error);
+}
+
+.price-card__promo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--error-soft);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+}
+
+.price-card__promo strong {
+  color: var(--text-error);
+}
+
+.price-card__promo span {
+  color: var(--text-secondary);
+}
+
+/* The launch price on the plan page. */
+.plan-offer__old {
+  margin-right: var(--space-xs);
+  color: var(--text-secondary);
+  text-decoration-color: var(--error);
+  text-decoration-thickness: 2px;
+}
+
+.plan-offer__promo-price {
+  color: var(--text-error);
+  font-weight: var(--fw-bold);
+}
+
+.plan-offer__promo {
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  background: var(--error-soft);
+  color: var(--text-error);
+  font-size: var(--fs-body-sm);
+}
+
+/* The same offer at the top of the page, above the headline. */
+.promo-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  align-self: flex-start;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+  border-radius: 999px;
+  background: var(--error-soft);
+  color: var(--text-error);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+.promo-pill:hover {
+  border-color: var(--error);
+}
+
+.promo-pill__tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--error), var(--warning));
+  color: #fff;
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  animation: promo-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes promo-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--error) 40%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-card__ribbon,
+  .promo-pill__tag {
+    animation: none;
+  }
+}
+
 .price-foot {
   text-align: center;
 }

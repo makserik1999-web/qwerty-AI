@@ -118,6 +118,8 @@ async def lifespan(app: FastAPI):
     await db.db.free_usage.create_index([("pool", 1), ("ip", 1), ("at", -1)])
     await db.db.free_usage.create_index("ref")
     await db.db.free_usage.create_index("at", expireAfterSeconds=2 * 24 * 3600)
+    # The launch price held for a year: one per account and plan (promo).
+    await db.db.promo_claims.create_index([("user_id", 1), ("plan_id", 1)], unique=True)
     await db.db.referral_rewards.create_index("invitee_id", unique=True)
     await db.db.referral_rewards.create_index([("inviter_id", 1), ("at", -1)])
     # "Something is wrong with this" from teachers.

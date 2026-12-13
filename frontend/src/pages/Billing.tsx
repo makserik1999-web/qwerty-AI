@@ -17,6 +17,7 @@ import {
   type PlanResource,
   type PlanSummary,
   type Quota,
+  type Promo,
 } from '../lib/api'
 import { useI18n } from '../lib/i18n'
 import { CONTACT } from '../lib/mockData'
@@ -50,6 +51,9 @@ export function Billing() {
   // Which subscription the teacher is looking at. Nothing is bought by
   // choosing: the cards are a choice, the button under them is the action.
   const [chosen, setChosen] = useState<string | null>(null)
+  // The launch offer while places are left, and the price this teacher holds.
+  const [promo, setPromo] = useState<Promo | null>(null)
+  const [priceLock, setPriceLock] = useState<{ plan_id: string; price: number; until: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -57,6 +61,8 @@ export function Billing() {
       setPlan(found.plan)
       setOffers(found.offers)
       setTrialLimits((found.trial_limits ?? {}) as Record<string, number | null>)
+      setPromo(found.promo ?? null)
+      setPriceLock(found.price_lock ?? null)
       setFailed(false)
     } catch {
       setFailed(true)
@@ -116,10 +122,12 @@ export function Billing() {
   const subscriptions = offers.filter((o) => o.kind === 'subscription')
   const addons = offers.filter((o) => o.kind === 'addon')
   const currentId = plan?.kind === 'ustaz' ? plan.plan_id : null
-  // The current plan first, so "extend" is one press; otherwise the main one.
+  // The current plan first, so "extend" is one press; then one at the launch
+  // price, which beats the school year; otherwise the main one.
   const selected =
     subscriptions.find((o) => o._id === chosen) ??
     subscriptions.find((o) => o._id === currentId) ??
+    subscriptions.find((o) => o.old_price) ??
     yearOffer ??
     subscriptions[0]
   const price = (amount: number) => amount.toLocaleString('ru-RU')
@@ -287,10 +295,25 @@ export function Billing() {
                     {offer._id === currentId ? <Badge tone="success">{t('plan.current')}</Badge> : null}
                   </span>
                   <span>
-                    {offer.period === 'school_year'
-                      ? t('plan.offer.year', { price: price(offer.price) })
-                      : t('plan.offer.month', { price: price(offer.price) })}
+                    {offer.old_price ? (
+                      <s className="plan-offer__old">{price(offer.old_price)} ₸</s>
+                    ) : null}
+                    <span className={offer.old_price ? 'plan-offer__promo-price' : undefined}>
+                      {offer.period === 'school_year'
+                        ? t('plan.offer.year', { price: price(offer.price) })
+                        : t('plan.offer.month', { price: price(offer.price) })}
+                    </span>
                   </span>
+                  {offer.old_price && priceLock?.plan_id === offer._id ? (
+                    <span className="plan-offer__promo">
+                      {t('plan.promo.locked', { price: price(priceLock.price), date: date(priceLock.until) })}
+                    </span>
+                  ) : offer.old_price && promo?.plan_id === offer._id ? (
+                    <span className="plan-offer__promo">
+                      <strong>{t('landing.promo.hurry')}</strong>{' '}
+                      {t('landing.promo.first', { slots: promo.slots })} · {t('landing.promo.left', { left: promo.left })}
+                    </span>
+                  ) : null}
                   {offer.period === 'school_year' ? <span className="caption">{t('plan.offer.yearNote')}</span> : null}
                   {offer.limits && isStudent ? (
                     <span className="caption">{t('plan.offer.studentLimits', { videos: offer.limits.videos ?? 0 })}</span>

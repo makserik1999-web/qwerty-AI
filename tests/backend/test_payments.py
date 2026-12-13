@@ -67,7 +67,7 @@ class TestTheTeachersSide:
         client = account()
         made = order(client)
         assert made["code"].startswith("AK-") and len(made["code"]) == 8
-        assert made["amount"] == 4990 and made["status"] == "awaiting"
+        assert made["amount"] == 2990 and made["status"] == "awaiting"  # the launch price
         listing = client.get("/api/payments").json()
         assert listing["details"]["phone"] == "+7 707 000 00 00"
         assert listing["items"][0]["code"] == made["code"]
@@ -110,7 +110,7 @@ class TestTheTeachersSide:
         made = order(client)
         run_db(backend.db.db.plans.update_one({"_id": "ustaz_month"}, {"$set": {"price": 9999}}, upsert=True))
         try:
-            assert client.get("/api/payments").json()["items"][0]["amount"] == made["amount"] == 4990
+            assert client.get("/api/payments").json()["items"][0]["amount"] == made["amount"] == 2990
         finally:
             run_db(backend.db.db.plans.delete_one({"_id": "ustaz_month"}))
 
@@ -130,7 +130,7 @@ class TestTheTeamsSide:
         assert again.status_code == 409
         entry = run_db(backend.db.db.admin_audit.find_one({"action": "payment.confirm",
                                                             "target.payment": made["code"]}))
-        assert entry and entry["details"]["amount"] == 4990
+        assert entry and entry["details"]["amount"] == 2990
 
     def test_the_school_year_runs_to_june(self, account):
         admin = account(staff="admin")
@@ -186,7 +186,7 @@ class TestTheTeamsSide:
         made = order(teacher)
         admin.post(f"/api/admin/payments/{made['id']}/confirm", json={})
         after = sum(r["amount"] for r in admin.get("/api/admin/payments").json()["revenue"])
-        assert after == before + 4990
+        assert after == before + 2990
 
     def test_staff_are_emailed_when_a_payment_is_reported(self, backend, account, monkeypatch):
         from app.services import mailer

@@ -3,7 +3,7 @@ import { AnimationPlayer, ScenePreview } from '../components/anim/AnimationPlaye
 import { SCENE_TITLES } from '../components/anim/scenes'
 import { Features, type Audience } from '../components/landing/Features'
 import { GuestDemo } from '../components/landing/GuestDemo'
-import { Pricing, usePublicPlans } from '../components/landing/Pricing'
+import { money, Pricing, usePublicPlans } from '../components/landing/Pricing'
 import { Footer } from '../components/layout/Footer'
 import { PublicHeader } from '../components/layout/PublicHeader'
 import { AnchorButton, Avatar, Badge, Card, Icon, LinkButton, SegmentedControl } from '../components/ui'
@@ -38,7 +38,21 @@ export function Landing() {
         <section className="section hero">
           <div className="container hero__inner">
             <div className="hero__copy">
-              <p className="eyebrow">{t('app.tagline')}</p>
+              {plans.promo ? (
+                // The launch price, where nobody can miss it; to the card below.
+                <a className="promo-pill" href="#pricing">
+                  <span className="promo-pill__tag">{t('landing.promo.hurry')}</span>
+                  <span>
+                    {t('landing.promo.pill', {
+                      price: money(plans.promo.price),
+                      slots: plans.promo.slots,
+                    })}
+                  </span>
+                  <Icon name="arrowRight" size={16} />
+                </a>
+              ) : (
+                <p className="eyebrow">{t('app.tagline')}</p>
+              )}
               <h1>{t('landing.hero.title')}</h1>
               <p className="text-lg text-secondary measure">
                 {t('landing.hero.subtitle')}

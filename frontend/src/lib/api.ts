@@ -340,7 +340,10 @@ export interface PlanOffer {
   _id: string
   kind: 'subscription' | 'addon'
   title: string
+  /** What this account (or a visitor) pays now - the launch price while it applies. */
   price: number
+  /** The plan's own price, shown struck through while the launch price applies. */
+  old_price?: number
   period?: 'month' | 'school_year'
   limits?: Partial<PerResource<number | null>>
   videos?: number
@@ -365,13 +368,28 @@ export async function getPlan(): Promise<{
   trial_limits: Partial<PerResource<number | null>> | null
   /** Only for a student, while written answers are on. */
   student_answers?: StudentAnswers
+  promo?: Promo | null
+  /** The launch price this teacher holds, and until when. */
+  price_lock?: { plan_id: string; price: number; until: string }
 }> {
   return request('/plan')
+}
+
+/** The launch offer on a plan: the first `slots` buyers pay `price`, held for `lock_days`. */
+export interface Promo {
+  plan_id: string
+  price: number
+  old_price: number
+  slots: number
+  left: number
+  lock_days: number
 }
 
 /** Prices and what each plan gives, for the landing page: no account needed. */
 export interface PublicPlans {
   offers: Array<PlanOffer & { audience: 'teacher' | 'student'; max_effort?: string; watermark?: boolean }>
+  /** Null once the places are gone - and then nothing is shown of it. */
+  promo?: Promo | null
   trial_limits: Partial<PerResource<number | null>> | null
   free: {
     student_answers_per_day: number

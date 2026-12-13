@@ -76,6 +76,9 @@ DEFAULT_PLANS: List[Dict[str, Any]] = [
         "limits": {"videos": 20, "assessments": 20, "quiz_drafts": None, "lesson_plans": 40},
         "carryover_caps": {"assessments": 20}, "fair_use": {"quiz_drafts": 100},
         "max_effort": "high", "watermark": False, "docx_signature": False,
+        # The launch price (services/promo.py): the first 100 teachers pay
+        # 2 990 ₸ instead of `price`, held for a year from their payment.
+        "promo": {"price": 2990, "slots": 100, "lock_days": 365},
     },
     {
         "_id": USTAZ_YEAR, "kind": "subscription", "title": "Ұстаз · оқу жылы", "price": 29900,

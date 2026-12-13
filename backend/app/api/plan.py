@@ -7,7 +7,7 @@ from app.config import USER_ROLE_DEFAULT
 from app.errors import HTTPExceptionJson
 from app.security.cookies import _cookie_token
 from app.security.sessions import _user_from_token
-from app.services import plans, student_quota
+from app.services import plans, promo, student_quota
 
 router = APIRouter()
 
@@ -41,6 +41,17 @@ def _offer(plan):
     return out
 
 
+async def _priced(plan, user=None):
+    """The offer at what this account (or a visitor) pays now; the plain price
+    beside it as `old_price` while the launch price applies."""
+    out = _offer(plan)
+    price, plain = await promo.price_for(user, plan)
+    out["price"] = price
+    if plain is not None:
+        out["old_price"] = plain
+    return out
+
+
 @router.get("/api/plans/public")
 async def public_plans():
     """The prices, for the landing page: no account needed, nothing personal.
@@ -48,10 +59,16 @@ async def public_plans():
     Read from the same `plans` collection the plan page uses, so a price
     changed in the admin panel is the price a visitor sees.
     """
-    offers = [_offer(p) for p in await plans.list_plans() if p and p.get("kind") in ("subscription", "addon")]
+    stored = [p for p in await plans.list_plans() if p and p.get("kind") in ("subscription", "addon")]
+    offers = [await _priced(p) for p in stored]
     trial = await plans.get_plan(plans.TRIAL)
+    # The launch offer while places are left; None once it is over.
+    launch = None
+    for p in stored:
+        launch = launch or await promo.public(p)
     return {
         "offers": offers,
+        "promo": launch,
         "trial_limits": (trial or {}).get("limits"),
         "free": {
             "student_answers_per_day": max(0, config.STUDENT_ANSWERS_PER_DAY),
@@ -68,11 +85,24 @@ async def my_plan(request: Request):
     # Each account is offered its own plans: a teacher the Ұстаз ones, a
     # student «Оқушы». Neither can buy the other's (payments.create checks).
     role = user.get("role") or USER_ROLE_DEFAULT
-    offers = [_offer(p) for p in await plans.list_plans()
-              if p and p.get("kind") != "trial" and plans.audience_of(p) == role]
+    mine = [p for p in await plans.list_plans()
+            if p and p.get("kind") != "trial" and plans.audience_of(p) == role]
+    offers = [await _priced(p, user) for p in mine]
     trial = await plans.get_plan(plans.TRIAL)
     reply = {"plan": await plans.summary(user), "offers": offers,
              "trial_limits": (trial or {}).get("limits")}
+    # The launch offer, and this teacher's price held from it.
+    launch = None
+    for p in mine:
+        launch = launch or await promo.public(p)
+        lock = await promo.lock_of(user, p["_id"])
+        if lock:
+            reply["price_lock"] = {"plan_id": p["_id"], "price": lock["price"], "until": lock["until"].isoformat()}
+            # A held 2 990 ₸ month beats the school year; do not push the year.
+            sub = reply["plan"].get("subscription")
+            if sub:
+                sub["suggest_year"] = False
+    reply["promo"] = launch
     # A student's written answers for the day: the only thing a student has
     # a count of, and the Explain page says how many are left.
     if (user.get("role") or USER_ROLE_DEFAULT) != "teacher" and student_quota.enabled():

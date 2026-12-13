@@ -122,6 +122,10 @@ async def create(user: Dict[str, Any], plan_id: str) -> Dict[str, Any]:
     if await db.db.payments.count_documents({"user_id": user_id, "status": {"$in": list(OPEN)}}) >= MAX_OPEN_PER_USER:
         raise PaymentRefusal("too_many_open", 429)
 
+    # The launch price, while it lasts or while this account holds it.
+    from app.services import promo
+
+    amount, plain = await promo.price_for(user, plan)
     for _ in range(10):
         doc = {
             "code": _new_code(),
@@ -130,7 +134,9 @@ async def create(user: Dict[str, Any], plan_id: str) -> Dict[str, Any]:
             "plan_id": plan_id,
             "kind": plan.get("kind"),
             "title": plan.get("title"),
-            "amount": int(plan.get("price") or 0),
+            "amount": int(amount),
+            # Holds one of the promo's places until it is paid or expires.
+            **({"promo": True} if plain is not None else {}),
             "status": AWAITING,
             "created_at": _now(),
         }
@@ -256,6 +262,13 @@ async def confirm(payment_id: str, actor: Dict[str, Any]) -> Dict[str, Any]:
         await referrals.on_payment_confirmed(claimed)
     except Exception as e:  # noqa: BLE001
         print(f"referral reward failed for {claimed.get('code')}: {type(e).__name__}: {e}")
+    # Paid at the launch price: the price is the teacher's for a year.
+    from app.services import promo
+
+    try:
+        await promo.claim(claimed)
+    except Exception as e:  # noqa: BLE001 - never undoes a confirmation
+        print(f"promo claim failed for {claimed.get('code')}: {type(e).__name__}: {e}")
     return {**claimed, "status": CONFIRMED, "applied": applied}
 
 
